@@ -76,23 +76,36 @@ Preserve the sign of floating-point zero and of values rounded to zero."
 								   t)) lambda-list))))
 
 (defmacro define-with-fast-matref (element-type)
-  `(defmacro ,(intern "WITH-FAST-MATREF" *package*) ((3dm::accessor 3dm::mat 3dm::width) &body 3dm::body)
-     (let ((w (gensym "WIDTH")) (arr (gensym "ARRAY"))
-           (x (gensym "X")) (y (gensym "Y")))
-       `(let ((,w ,3dm::width)
-              (,arr (,(case 3dm::width
-			(2 ',(intern "MARR2" *package*))
-			(3 ',(intern "MARR3" *package*))
-			(4 ',(intern "MARR4" *package*))
-			(T '3dm:marr))
-		     ,3dm::mat)))
-	  (declare (ignorable ,w))
-	  (macrolet ((,3dm::accessor (,x &optional ,y) ;;(,y &optional ,x) ;; was row major, now column major
-                       `(the ,',',element-type
-                             (aref ,',arr ,(if ,x
-                                               `(+ ,,x (* ,,y ,',(if (constantp 3dm::width) 3dm::width w)))
-                                               ,y)))))
-            ,@3dm::body)))))
+  (let ((matrix-types (mapcar (lambda (name) (intern name *package*))
+                              '("MAT2" "MAT3" "MAT4" "MATN"))))
+    `(defmacro ,(intern "WITH-FAST-MATREF" *package*) ((3dm::accessor 3dm::mat 3dm::width) &body 3dm::body)
+       (let* ((w (gensym "WIDTH")) (arr (gensym "ARRAY"))
+              (x (gensym "X")) (y (gensym "Y"))
+              (storage-form
+                (case 3dm::width
+                  (2 (list ',(intern "MARR2" *package*) 3dm::mat))
+                  (3 (list ',(intern "MARR3" *package*) 3dm::mat))
+                  (4 (list ',(intern "MARR4" *package*) 3dm::mat))
+                  (otherwise
+                   ;; Evaluate MAT once, then expose its concrete type
+                   ;; to the MARR compiler macro in each branch.
+                   (let ((m (gensym "MATRIX")))
+                     (list 'let (list (list m 3dm::mat))
+                           (list* 'etypecase m
+                                  (loop for type in ',matrix-types
+                                        collect (list type
+                                                      (list '3dm:marr
+                                                            (list 'the type m)))))))))))
+         `(let ((,w ,3dm::width)
+                (,arr ,storage-form))
+            (declare (ignorable ,w)
+                     (type (simple-array ,',element-type (*)) ,arr))
+            (macrolet ((,3dm::accessor (,x &optional ,y) ;; column major
+                         `(the ,',',element-type
+                               (aref ,',arr ,(if ,x
+                                                 `(+ ,,x (* ,,y ,',(if (constantp 3dm::width) 3dm::width w)))
+                                                 ,y)))))
+              ,@3dm::body))))))
 
 (defmacro define-with-fast-matrefs ()
   `(defmacro ,(intern "WITH-FAST-MATREFS" *package*) (3dm::bindings &body 3dm::body)
