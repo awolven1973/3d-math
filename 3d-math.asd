@@ -2,12 +2,10 @@
   :description "Generic 3d math common lisp library for 3d graphics applications."
   :author "Andrew Kenneth Wolven <awolven@gmail.com>"
   :license "MIT"
-  :depends-on (:fast-generic-functions "3d-math/coalton")
+  :depends-on ("3d-math/coalton")
   :serial t
   :components
-  ((:file "package")
-   (:file "macros")
-   (:file "generic")
+  ((:file "generic")
    (:file "coalton-method-kernels")
    (:file "coalton-compatibility")
    (:file "coalton-constructors")))
@@ -27,12 +25,20 @@
 	do (pushnew (translate-logical-pathname directory) asdf:*central-registry*)))
 
 
-;; Independent experiment: no dependency on 3d-math itself.
+;; Native representations precede the Coalton aliases.
+(asdf:defsystem "3d-math/types"
+  :depends-on (:fast-generic-functions)
+  :serial t
+  :components ((:file "package")
+               (:file "macros")
+               (:file "concrete-types")))
+
 (asdf:defsystem "3d-math/coalton"
   :description "Pure Coalton matrix and vector multiplication."
-  :depends-on ("coalton")
+  :depends-on ("coalton" "3d-math/types")
   :serial t
-  :components ((:file "coalton-multiplication")
+  :components ((:file "coalton-representations")
+               (:file "coalton-multiplication")
                (:file "coalton-numerics")
                (:file "numerics-cl-interface"))
   :in-order-to ((asdf:test-op (asdf:test-op "3d-math/coalton/tests"))))

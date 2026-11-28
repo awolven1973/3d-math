@@ -1,71 +1,7 @@
-;;;; A Coalton implementation of the 3d-math multiplication interface.
-;;;; No dependencies on the original Common Lisp structs or methods.
-
-(cl:defpackage #:3dm.coalton
-  (:use #:coalton #:coalton-prelude)
-  (:local-nicknames (#:arr #:coalton/lisparray)
-                    (#:types #:coalton/types))
-  (:export #:Vec2 #:Vec3 #:Vec4
-           #:Mat2 #:Mat3 #:Mat4 #:MatN
-           #:Quat #:DQuat
-           #:make-mat2 #:make-mat3 #:make-mat4 #:make-matn
-           #:mat2-ref #:mat3-ref #:mat4-ref #:matn-ref
-           #:matn-rows #:matn-cols
-           #:ScalarProduct #:scalar-product
-           #:Multipliable #:m*
-           #:mperspective-vulkan #:mortho-vulkan
-           #:mperspective-vulkan-f #:mperspective-vulkan-d
-           #:mortho-vulkan-f #:mortho-vulkan-d))
+;;;; Matrix operations over native representation typeclasses.
 (cl:in-package #:3dm.coalton)
 
 (coalton-toplevel
-  ;; Vectors are products of scalars; fixed matrices have their own
-  ;; nominal types, each containing a specialized column-major array.
-  (repr :lisp)
-  (derive Eq)
-  (define-type (Vec2 :a)
-    (Vec2 :a :a))
-
-  (repr :lisp)
-  (derive Eq)
-  (define-type (Mat2 :a)
-    (Mat2Data (arr:LispArray :a)))
-
-  (repr :lisp)
-  (derive Eq)
-  (define-type (Vec3 :a)
-    (Vec3 :a :a :a))
-
-  (repr :lisp)
-  (derive Eq)
-  (define-type (Mat3 :a)
-    (Mat3Data (arr:LispArray :a)))
-
-  (repr :lisp)
-  (derive Eq)
-  (define-type (Vec4 :a)
-    (Vec4 :a :a :a :a))
-
-  (repr :lisp)
-  (derive Eq)
-  (define-type (Mat4 :a)
-    (Mat4Data (arr:LispArray :a)))
-
-  (repr :lisp)
-  (derive Eq)
-  (define-type (MatN :a)
-    (MatNData UFix UFix (arr:LispArray :a)))
-
-  (repr :lisp)
-  (derive Eq)
-  (define-type (Quat :a)
-    (Quat :a :a :a :a))
-
-  (repr :lisp)
-  (derive Eq)
-  (define-type (DQuat :a)
-    (DQuat (Quat :a) (Quat :a)))
-
   ;; Only the scalar typeclass needs to know about precision promotion.
   ;; Fraction multiplication and accumulation remain exact, and RuntimeRepr
   ;; Fraction supplies rational storage for LispArray. No float conversion.
@@ -114,8 +50,8 @@
     (+ (scalar-product a0 b0) (scalar-product a1 b1)))
 
   (inline)
-  (declare make-mat2 (types:RuntimeRepr :a =>
-                       :a * :a * :a * :a -> Mat2 :a))
+  (declare make-mat2 ((types:RuntimeRepr :a) (Mat2Rep :m :a) =>
+                       :a * :a * :a * :a -> :m))
   (define (make-mat2 e00 e01 e10 e11)
     (let ((data (arr:make-uninitialized 4)))
       (progn
@@ -123,45 +59,40 @@
         (arr:set! data 1 e10)
         (arr:set! data 2 e01)
         (arr:set! data 3 e11)
-        (Mat2Data data))))
+        (mat2-data data))))
 
   (inline)
-  (declare mat2-ref (Mat2 :a * UFix * UFix -> :a))
-  (define (mat2-ref (Mat2Data data) row col)
+  (declare mat2-ref (Mat2Rep :m :a => :m * UFix * UFix -> :a))
+  (define (mat2-ref m row col)
     (if (and (< row 2) (< col 2))
-        (arr:aref data (+ row (* 2 col)))
+        (arr:aref (mat2-storage m) (+ row (* 2 col)))
         (error "Matrix index out of bounds")))
 
-  (define-instance ((ScalarProduct :a :b :c) (types:RuntimeRepr :c) =>
-                    Multipliable (Mat2 :a) (Mat2 :b) (Mat2 :c))
-    (inline)
-    (define (m* (Mat2Data a) (Mat2Data b))
-      (make-mat2
-        (dot2 (arr:aref a 0) (arr:aref a 2)
-              (arr:aref b 0) (arr:aref b 1))
-        (dot2 (arr:aref a 0) (arr:aref a 2)
-              (arr:aref b 2) (arr:aref b 3))
-	
-        (dot2 (arr:aref a 1) (arr:aref a 3)
-              (arr:aref b 0) (arr:aref b 1))
-        (dot2 (arr:aref a 1) (arr:aref a 3)
-              (arr:aref b 2) (arr:aref b 3)))))
+  (inline)
+  (declare mat2-mm-impl ((Mat2Rep :ma :a) (Mat2Rep :mb :b)
+                         (Mat2Rep :mc :c) (ScalarProduct :a :b :c)
+                         (types:RuntimeRepr :c) => :ma * :mb -> :mc))
+  (define (mat2-mm-impl a b)
+    (make-mat2
+        (dot2 (mat2-ref a 0 0) (mat2-ref a 0 1)
+              (mat2-ref b 0 0) (mat2-ref b 1 0))
+        (dot2 (mat2-ref a 0 0) (mat2-ref a 0 1)
+              (mat2-ref b 0 1) (mat2-ref b 1 1))
+        (dot2 (mat2-ref a 1 0) (mat2-ref a 1 1)
+              (mat2-ref b 0 0) (mat2-ref b 1 0))
+        (dot2 (mat2-ref a 1 0) (mat2-ref a 1 1)
+              (mat2-ref b 0 1) (mat2-ref b 1 1))))
 
-  (define-instance (ScalarProduct :b :a :c =>
-                    Multipliable (Mat2 :a) (Vec2 :b) (Vec2 :c))
-    (inline)
-    (define (m* (Mat2Data a) (Vec2 x y))
-      (Vec2
-        (dot2 x y
-              (arr:aref a 0) (arr:aref a 2))
-        (dot2 x y
-              (arr:aref a 1) (arr:aref a 3)))))
-
-  ;; Match 3d-math: vector * matrix denotes the same column-vector transform.
-  (define-instance (ScalarProduct :a :b :c =>
-                    Multipliable (Vec2 :a) (Mat2 :b) (Vec2 :c))
-    (inline)
-    (define (m* v m) (m* m v)))
+  (inline)
+  (declare mat2-mv-impl ((Mat2Rep :m :a) (Vec2Rep :v :b)
+                         (Vec2Rep :out :c) (ScalarProduct :b :a :c)
+                         => :m * :v -> :out))
+  (define (mat2-mv-impl m v)
+    (Vec2
+        (dot2 (vec2-component-0 v) (vec2-component-1 v)
+              (mat2-ref m 0 0) (mat2-ref m 0 1))
+        (dot2 (vec2-component-0 v) (vec2-component-1 v)
+              (mat2-ref m 1 0) (mat2-ref m 1 1))))
 
   (inline)
   (declare dot3 (ScalarProduct :a :b :c =>
@@ -170,8 +101,8 @@
     (+ (+ (scalar-product a0 b0) (scalar-product a1 b1)) (scalar-product a2 b2)))
 
   (inline)
-  (declare make-mat3 (types:RuntimeRepr :a =>
-                       :a * :a * :a * :a * :a * :a * :a * :a * :a -> Mat3 :a))
+  (declare make-mat3 ((types:RuntimeRepr :a) (Mat3Rep :m :a) =>
+                       :a * :a * :a * :a * :a * :a * :a * :a * :a -> :m))
   (define (make-mat3 e00 e01 e02 e10 e11 e12 e20 e21 e22)
     (let ((data (arr:make-uninitialized 9)))
       (progn
@@ -184,56 +115,52 @@
         (arr:set! data 6 e02)
         (arr:set! data 7 e12)
         (arr:set! data 8 e22)
-        (Mat3Data data))))
+        (mat3-data data))))
 
   (inline)
-  (declare mat3-ref (Mat3 :a * UFix * UFix -> :a))
-  (define (mat3-ref (Mat3Data data) row col)
+  (declare mat3-ref (Mat3Rep :m :a => :m * UFix * UFix -> :a))
+  (define (mat3-ref m row col)
     (if (and (< row 3) (< col 3))
-        (arr:aref data (+ row (* 3 col)))
+        (arr:aref (mat3-storage m) (+ row (* 3 col)))
         (error "Matrix index out of bounds")))
 
-  (define-instance ((ScalarProduct :a :b :c) (types:RuntimeRepr :c) =>
-                    Multipliable (Mat3 :a) (Mat3 :b) (Mat3 :c))
-    (inline)
-    (define (m* (Mat3Data a) (Mat3Data b))
-      (make-mat3
-        (dot3 (arr:aref a 0) (arr:aref a 3) (arr:aref a 6)
-              (arr:aref b 0) (arr:aref b 1) (arr:aref b 2))
-        (dot3 (arr:aref a 0) (arr:aref a 3) (arr:aref a 6)
-              (arr:aref b 3) (arr:aref b 4) (arr:aref b 5))
-        (dot3 (arr:aref a 0) (arr:aref a 3) (arr:aref a 6)
-              (arr:aref b 6) (arr:aref b 7) (arr:aref b 8))
-        (dot3 (arr:aref a 1) (arr:aref a 4) (arr:aref a 7)
-              (arr:aref b 0) (arr:aref b 1) (arr:aref b 2))
-        (dot3 (arr:aref a 1) (arr:aref a 4) (arr:aref a 7)
-              (arr:aref b 3) (arr:aref b 4) (arr:aref b 5))
-        (dot3 (arr:aref a 1) (arr:aref a 4) (arr:aref a 7)
-              (arr:aref b 6) (arr:aref b 7) (arr:aref b 8))
-        (dot3 (arr:aref a 2) (arr:aref a 5) (arr:aref a 8)
-              (arr:aref b 0) (arr:aref b 1) (arr:aref b 2))
-        (dot3 (arr:aref a 2) (arr:aref a 5) (arr:aref a 8)
-              (arr:aref b 3) (arr:aref b 4) (arr:aref b 5))
-        (dot3 (arr:aref a 2) (arr:aref a 5) (arr:aref a 8)
-              (arr:aref b 6) (arr:aref b 7) (arr:aref b 8)))))
+  (inline)
+  (declare mat3-mm-impl ((Mat3Rep :ma :a) (Mat3Rep :mb :b)
+                         (Mat3Rep :mc :c) (ScalarProduct :a :b :c)
+                         (types:RuntimeRepr :c) => :ma * :mb -> :mc))
+  (define (mat3-mm-impl a b)
+    (make-mat3
+        (dot3 (mat3-ref a 0 0) (mat3-ref a 0 1) (mat3-ref a 0 2)
+              (mat3-ref b 0 0) (mat3-ref b 1 0) (mat3-ref b 2 0))
+        (dot3 (mat3-ref a 0 0) (mat3-ref a 0 1) (mat3-ref a 0 2)
+              (mat3-ref b 0 1) (mat3-ref b 1 1) (mat3-ref b 2 1))
+        (dot3 (mat3-ref a 0 0) (mat3-ref a 0 1) (mat3-ref a 0 2)
+              (mat3-ref b 0 2) (mat3-ref b 1 2) (mat3-ref b 2 2))
+        (dot3 (mat3-ref a 1 0) (mat3-ref a 1 1) (mat3-ref a 1 2)
+              (mat3-ref b 0 0) (mat3-ref b 1 0) (mat3-ref b 2 0))
+        (dot3 (mat3-ref a 1 0) (mat3-ref a 1 1) (mat3-ref a 1 2)
+              (mat3-ref b 0 1) (mat3-ref b 1 1) (mat3-ref b 2 1))
+        (dot3 (mat3-ref a 1 0) (mat3-ref a 1 1) (mat3-ref a 1 2)
+              (mat3-ref b 0 2) (mat3-ref b 1 2) (mat3-ref b 2 2))
+        (dot3 (mat3-ref a 2 0) (mat3-ref a 2 1) (mat3-ref a 2 2)
+              (mat3-ref b 0 0) (mat3-ref b 1 0) (mat3-ref b 2 0))
+        (dot3 (mat3-ref a 2 0) (mat3-ref a 2 1) (mat3-ref a 2 2)
+              (mat3-ref b 0 1) (mat3-ref b 1 1) (mat3-ref b 2 1))
+        (dot3 (mat3-ref a 2 0) (mat3-ref a 2 1) (mat3-ref a 2 2)
+              (mat3-ref b 0 2) (mat3-ref b 1 2) (mat3-ref b 2 2))))
 
-  (define-instance (ScalarProduct :b :a :c =>
-                    Multipliable (Mat3 :a) (Vec3 :b) (Vec3 :c))
-    (inline)
-    (define (m* (Mat3Data a) (Vec3 x y z))
-      (Vec3
-        (dot3 x y z
-              (arr:aref a 0) (arr:aref a 3) (arr:aref a 6))
-        (dot3 x y z
-              (arr:aref a 1) (arr:aref a 4) (arr:aref a 7))
-        (dot3 x y z
-              (arr:aref a 2) (arr:aref a 5) (arr:aref a 8)))))
-
-  ;; Match 3d-math: vector * matrix denotes the same column-vector transform.
-  (define-instance (ScalarProduct :a :b :c =>
-                    Multipliable (Vec3 :a) (Mat3 :b) (Vec3 :c))
-    (inline)
-    (define (m* v m) (m* m v)))
+  (inline)
+  (declare mat3-mv-impl ((Mat3Rep :m :a) (Vec3Rep :v :b)
+                         (Vec3Rep :out :c) (ScalarProduct :b :a :c)
+                         => :m * :v -> :out))
+  (define (mat3-mv-impl m v)
+    (Vec3
+        (dot3 (vec3-component-0 v) (vec3-component-1 v) (vec3-component-2 v)
+              (mat3-ref m 0 0) (mat3-ref m 0 1) (mat3-ref m 0 2))
+        (dot3 (vec3-component-0 v) (vec3-component-1 v) (vec3-component-2 v)
+              (mat3-ref m 1 0) (mat3-ref m 1 1) (mat3-ref m 1 2))
+        (dot3 (vec3-component-0 v) (vec3-component-1 v) (vec3-component-2 v)
+              (mat3-ref m 2 0) (mat3-ref m 2 1) (mat3-ref m 2 2))))
 
   (inline)
   (declare dot4 (ScalarProduct :a :b :c =>
@@ -242,8 +169,8 @@
     (+ (+ (+ (scalar-product a0 b0) (scalar-product a1 b1)) (scalar-product a2 b2)) (scalar-product a3 b3)))
 
   (inline)
-  (declare make-mat4 (types:RuntimeRepr :a =>
-                       :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a -> Mat4 :a))
+  (declare make-mat4 ((types:RuntimeRepr :a) (Mat4Rep :m :a) =>
+                       :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a * :a -> :m))
   (define (make-mat4 e00 e01 e02 e03 e10 e11 e12 e13 e20 e21 e22 e23 e30 e31 e32 e33)
     (let ((data (arr:make-uninitialized 16)))
       (progn
@@ -263,105 +190,107 @@
         (arr:set! data 13 e13)
         (arr:set! data 14 e23)
         (arr:set! data 15 e33)
-        (Mat4Data data))))
+        (mat4-data data))))
 
   (inline)
-  (declare mat4-ref (Mat4 :a * UFix * UFix -> :a))
-  (define (mat4-ref (Mat4Data data) row col)
+  (declare mat4-ref (Mat4Rep :m :a => :m * UFix * UFix -> :a))
+  (define (mat4-ref m row col)
     (if (and (< row 4) (< col 4))
-        (arr:aref data (+ row (* 4 col)))
+        (arr:aref (mat4-storage m) (+ row (* 4 col)))
         (error "Matrix index out of bounds")))
 
-  (define-instance ((ScalarProduct :a :b :c) (types:RuntimeRepr :c) =>
-                    Multipliable (Mat4 :a) (Mat4 :b) (Mat4 :c))
-    (inline)
-    (define (m* (Mat4Data a) (Mat4Data b))
-      (make-mat4
-        (dot4 (arr:aref a 0) (arr:aref a 4) (arr:aref a 8) (arr:aref a 12)
-              (arr:aref b 0) (arr:aref b 1) (arr:aref b 2) (arr:aref b 3))
-        (dot4 (arr:aref a 0) (arr:aref a 4) (arr:aref a 8) (arr:aref a 12)
-              (arr:aref b 4) (arr:aref b 5) (arr:aref b 6) (arr:aref b 7))
-        (dot4 (arr:aref a 0) (arr:aref a 4) (arr:aref a 8) (arr:aref a 12)
-              (arr:aref b 8) (arr:aref b 9) (arr:aref b 10) (arr:aref b 11))
-        (dot4 (arr:aref a 0) (arr:aref a 4) (arr:aref a 8) (arr:aref a 12)
-              (arr:aref b 12) (arr:aref b 13) (arr:aref b 14) (arr:aref b 15))
-	
-        (dot4 (arr:aref a 1) (arr:aref a 5) (arr:aref a 9) (arr:aref a 13)
-              (arr:aref b 0) (arr:aref b 1) (arr:aref b 2) (arr:aref b 3))
-        (dot4 (arr:aref a 1) (arr:aref a 5) (arr:aref a 9) (arr:aref a 13)
-              (arr:aref b 4) (arr:aref b 5) (arr:aref b 6) (arr:aref b 7))
-        (dot4 (arr:aref a 1) (arr:aref a 5) (arr:aref a 9) (arr:aref a 13)
-              (arr:aref b 8) (arr:aref b 9) (arr:aref b 10) (arr:aref b 11))
-        (dot4 (arr:aref a 1) (arr:aref a 5) (arr:aref a 9) (arr:aref a 13)
-              (arr:aref b 12) (arr:aref b 13) (arr:aref b 14) (arr:aref b 15))
-	
-        (dot4 (arr:aref a 2) (arr:aref a 6) (arr:aref a 10) (arr:aref a 14)
-              (arr:aref b 0) (arr:aref b 1) (arr:aref b 2) (arr:aref b 3))
-        (dot4 (arr:aref a 2) (arr:aref a 6) (arr:aref a 10) (arr:aref a 14)
-              (arr:aref b 4) (arr:aref b 5) (arr:aref b 6) (arr:aref b 7))
-        (dot4 (arr:aref a 2) (arr:aref a 6) (arr:aref a 10) (arr:aref a 14)
-              (arr:aref b 8) (arr:aref b 9) (arr:aref b 10) (arr:aref b 11))
-        (dot4 (arr:aref a 2) (arr:aref a 6) (arr:aref a 10) (arr:aref a 14)
-              (arr:aref b 12) (arr:aref b 13) (arr:aref b 14) (arr:aref b 15))
-	
-        (dot4 (arr:aref a 3) (arr:aref a 7) (arr:aref a 11) (arr:aref a 15)
-              (arr:aref b 0) (arr:aref b 1) (arr:aref b 2) (arr:aref b 3))
-        (dot4 (arr:aref a 3) (arr:aref a 7) (arr:aref a 11) (arr:aref a 15)
-              (arr:aref b 4) (arr:aref b 5) (arr:aref b 6) (arr:aref b 7))
-        (dot4 (arr:aref a 3) (arr:aref a 7) (arr:aref a 11) (arr:aref a 15)
-              (arr:aref b 8) (arr:aref b 9) (arr:aref b 10) (arr:aref b 11))
-        (dot4 (arr:aref a 3) (arr:aref a 7) (arr:aref a 11) (arr:aref a 15)
-              (arr:aref b 12) (arr:aref b 13) (arr:aref b 14) (arr:aref b 15)))))
+  (inline)
+  (declare mat4-mm-impl ((Mat4Rep :ma :a) (Mat4Rep :mb :b)
+                         (Mat4Rep :mc :c) (ScalarProduct :a :b :c)
+                         (types:RuntimeRepr :c) => :ma * :mb -> :mc))
+  (define (mat4-mm-impl a b)
+    (make-mat4
+        (dot4 (mat4-ref a 0 0) (mat4-ref a 0 1) (mat4-ref a 0 2) (mat4-ref a 0 3)
+              (mat4-ref b 0 0) (mat4-ref b 1 0) (mat4-ref b 2 0) (mat4-ref b 3 0))
+        (dot4 (mat4-ref a 0 0) (mat4-ref a 0 1) (mat4-ref a 0 2) (mat4-ref a 0 3)
+              (mat4-ref b 0 1) (mat4-ref b 1 1) (mat4-ref b 2 1) (mat4-ref b 3 1))
+        (dot4 (mat4-ref a 0 0) (mat4-ref a 0 1) (mat4-ref a 0 2) (mat4-ref a 0 3)
+              (mat4-ref b 0 2) (mat4-ref b 1 2) (mat4-ref b 2 2) (mat4-ref b 3 2))
+        (dot4 (mat4-ref a 0 0) (mat4-ref a 0 1) (mat4-ref a 0 2) (mat4-ref a 0 3)
+              (mat4-ref b 0 3) (mat4-ref b 1 3) (mat4-ref b 2 3) (mat4-ref b 3 3))
+        (dot4 (mat4-ref a 1 0) (mat4-ref a 1 1) (mat4-ref a 1 2) (mat4-ref a 1 3)
+              (mat4-ref b 0 0) (mat4-ref b 1 0) (mat4-ref b 2 0) (mat4-ref b 3 0))
+        (dot4 (mat4-ref a 1 0) (mat4-ref a 1 1) (mat4-ref a 1 2) (mat4-ref a 1 3)
+              (mat4-ref b 0 1) (mat4-ref b 1 1) (mat4-ref b 2 1) (mat4-ref b 3 1))
+        (dot4 (mat4-ref a 1 0) (mat4-ref a 1 1) (mat4-ref a 1 2) (mat4-ref a 1 3)
+              (mat4-ref b 0 2) (mat4-ref b 1 2) (mat4-ref b 2 2) (mat4-ref b 3 2))
+        (dot4 (mat4-ref a 1 0) (mat4-ref a 1 1) (mat4-ref a 1 2) (mat4-ref a 1 3)
+              (mat4-ref b 0 3) (mat4-ref b 1 3) (mat4-ref b 2 3) (mat4-ref b 3 3))
+        (dot4 (mat4-ref a 2 0) (mat4-ref a 2 1) (mat4-ref a 2 2) (mat4-ref a 2 3)
+              (mat4-ref b 0 0) (mat4-ref b 1 0) (mat4-ref b 2 0) (mat4-ref b 3 0))
+        (dot4 (mat4-ref a 2 0) (mat4-ref a 2 1) (mat4-ref a 2 2) (mat4-ref a 2 3)
+              (mat4-ref b 0 1) (mat4-ref b 1 1) (mat4-ref b 2 1) (mat4-ref b 3 1))
+        (dot4 (mat4-ref a 2 0) (mat4-ref a 2 1) (mat4-ref a 2 2) (mat4-ref a 2 3)
+              (mat4-ref b 0 2) (mat4-ref b 1 2) (mat4-ref b 2 2) (mat4-ref b 3 2))
+        (dot4 (mat4-ref a 2 0) (mat4-ref a 2 1) (mat4-ref a 2 2) (mat4-ref a 2 3)
+              (mat4-ref b 0 3) (mat4-ref b 1 3) (mat4-ref b 2 3) (mat4-ref b 3 3))
+        (dot4 (mat4-ref a 3 0) (mat4-ref a 3 1) (mat4-ref a 3 2) (mat4-ref a 3 3)
+              (mat4-ref b 0 0) (mat4-ref b 1 0) (mat4-ref b 2 0) (mat4-ref b 3 0))
+        (dot4 (mat4-ref a 3 0) (mat4-ref a 3 1) (mat4-ref a 3 2) (mat4-ref a 3 3)
+              (mat4-ref b 0 1) (mat4-ref b 1 1) (mat4-ref b 2 1) (mat4-ref b 3 1))
+        (dot4 (mat4-ref a 3 0) (mat4-ref a 3 1) (mat4-ref a 3 2) (mat4-ref a 3 3)
+              (mat4-ref b 0 2) (mat4-ref b 1 2) (mat4-ref b 2 2) (mat4-ref b 3 2))
+        (dot4 (mat4-ref a 3 0) (mat4-ref a 3 1) (mat4-ref a 3 2) (mat4-ref a 3 3)
+              (mat4-ref b 0 3) (mat4-ref b 1 3) (mat4-ref b 2 3) (mat4-ref b 3 3))))
 
-  (define-instance (ScalarProduct :b :a :c =>
-                    Multipliable (Mat4 :a) (Vec4 :b) (Vec4 :c))
-    (inline)
-    (define (m* (Mat4Data a) (Vec4 x y z w))
-      (Vec4
-        (dot4 x y z w
-              (arr:aref a 0) (arr:aref a 4) (arr:aref a 8) (arr:aref a 12))
-        (dot4 x y z w
-              (arr:aref a 1) (arr:aref a 5) (arr:aref a 9) (arr:aref a 13))
-        (dot4 x y z w
-              (arr:aref a 2) (arr:aref a 6) (arr:aref a 10) (arr:aref a 14))
-        (dot4 x y z w
-              (arr:aref a 3) (arr:aref a 7) (arr:aref a 11) (arr:aref a 15)))))
+  (inline)
+  (declare mat4-mv-impl ((Mat4Rep :m :a) (Vec4Rep :v :b)
+                         (Vec4Rep :out :c) (ScalarProduct :b :a :c)
+                         => :m * :v -> :out))
+  (define (mat4-mv-impl m v)
+    (Vec4
+        (dot4 (vec4-component-0 v) (vec4-component-1 v) (vec4-component-2 v) (vec4-component-3 v)
+              (mat4-ref m 0 0) (mat4-ref m 0 1) (mat4-ref m 0 2) (mat4-ref m 0 3))
+        (dot4 (vec4-component-0 v) (vec4-component-1 v) (vec4-component-2 v) (vec4-component-3 v)
+              (mat4-ref m 1 0) (mat4-ref m 1 1) (mat4-ref m 1 2) (mat4-ref m 1 3))
+        (dot4 (vec4-component-0 v) (vec4-component-1 v) (vec4-component-2 v) (vec4-component-3 v)
+              (mat4-ref m 2 0) (mat4-ref m 2 1) (mat4-ref m 2 2) (mat4-ref m 2 3))
+        (dot4 (vec4-component-0 v) (vec4-component-1 v) (vec4-component-2 v) (vec4-component-3 v)
+              (mat4-ref m 3 0) (mat4-ref m 3 1) (mat4-ref m 3 2) (mat4-ref m 3 3))))
 
-  ;; Match 3d-math: vector * matrix denotes the same column-vector transform.
-  (define-instance (ScalarProduct :a :b :c =>
-                    Multipliable (Vec4 :a) (Mat4 :b) (Vec4 :c))
-    (inline)
-    (define (m* v m) (m* m v)))
-
-  ;; Dynamic rectangular matrices. Their input list and storage are
-  ;; row-major, matching the original rank-two CL array path.
-  (declare make-matn (types:RuntimeRepr :a =>
-                      UFix * UFix * List :a -> MatN :a))
+  ;; Coalton constructor takes a row-major list, native storage is column-major.
+  (declare make-matn ((MatNRep :m :a) (types:RuntimeRepr :a)
+                      => UFix * UFix * List :a -> :m))
   (define (make-matn rows cols elements)
-    (let ((data (into elements)))
-      (if (== (arr:length data) (* rows cols))
-          (MatNData rows cols data)
+    (let ((input (into elements)))
+      (if (== (arr:length input) (* rows cols))
+          (let ((data (arr:make-uninitialized (* rows cols))))
+            (progn
+              (rec rows-loop ((i 0))
+                (if (== i rows)
+                    (values)
+                    (progn
+                      (rec cols-loop ((j 0))
+                        (if (== j cols)
+                            (values)
+                            (progn
+                              (arr:set! data (+ i (* j rows))
+                                        (arr:aref input (+ (* i cols) j)))
+                              (cols-loop (+ j 1)))))
+                      (rows-loop (+ i 1)))))
+              (matn-data rows cols data)))
           (error "Incorrect number of matrix elements"))))
 
   (inline)
-  (declare matn-rows (MatN :a -> UFix))
-  (define (matn-rows (MatNData rows _ _)) rows)
-
-  (inline)
-  (declare matn-cols (MatN :a -> UFix))
-  (define (matn-cols (MatNData _ cols _)) cols)
-
-  (inline)
-  (declare matn-ref (MatN :a * UFix * UFix -> :a))
-  (define (matn-ref (MatNData rows cols data) i j)
-    (if (and (< i rows) (< j cols))
-        (arr:aref data (+ (* i cols) j))
+  (declare matn-ref (MatNRep :m :a => :m * UFix * UFix -> :a))
+  (define (matn-ref m i j)
+    (if (and (< i (matn-rows m)) (< j (matn-cols m)))
+        (arr:aref (matn-storage m) (+ i (* j (matn-rows m))))
         (error "Matrix index out of bounds")))
 
-  (define-instance ((ScalarProduct :a :b :c) (types:RuntimeRepr :c) =>
-                    Multipliable (MatN :a) (MatN :b) (MatN :c))
-    (define (m* (MatNData m n a) (MatNData q p b))
-      (if (not (== n q))
+  (declare matn-mm-impl ((MatNRep :ma :a) (MatNRep :mb :b)
+                         (MatNRep :mc :c) (ScalarProduct :a :b :c)
+                         (types:RuntimeRepr :c) => :ma * :mb -> :mc))
+  (define (matn-mm-impl a b)
+    (let ((m (matn-rows a))
+          (n (matn-cols a))
+          (p (matn-cols b)))
+      (if (not (== n (matn-rows b)))
           (error "Incompatible matrix dimensions")
           (let ((out (arr:make-uninitialized (* m p))))
             (progn
@@ -373,15 +302,259 @@
                         (if (== j p)
                             (values)
                             (progn
-                              (arr:set! out (+ (* i p) j)
+                              (arr:set! out (+ i (* j m))
                                 (rec dot ((k 0) (acc 0))
                                   (if (== k n)
                                       acc
                                       (dot (+ k 1)
-                                           (+ acc
-                                              (scalar-product
-                                                (arr:aref a (+ (* i n) k))
-                                                (arr:aref b (+ (* k p) j))))))))
+                                           (+ acc (scalar-product (matn-ref a i k)
+                                                                  (matn-ref b k j)))))))
                               (cols (+ j 1)))))
                       (rows (+ i 1)))))
-              (MatNData m p out)))))))
+              (matn-data m p out)))))))
+
+(coalton-toplevel
+  (define-instance (Multipliable Mat2F Mat2F Mat2F)
+    (inline)
+    (define (m* a b) (mat2-mm-impl a b)))
+
+  (define-instance (Multipliable Mat2F Vec2F Vec2F)
+    (inline)
+    (define (m* m v) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Vec2F Mat2F Vec2F)
+    (inline)
+    (define (m* v m) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Mat3F Mat3F Mat3F)
+    (inline)
+    (define (m* a b) (mat3-mm-impl a b)))
+
+  (define-instance (Multipliable Mat3F Vec3F Vec3F)
+    (inline)
+    (define (m* m v) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Vec3F Mat3F Vec3F)
+    (inline)
+    (define (m* v m) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Mat4F Mat4F Mat4F)
+    (inline)
+    (define (m* a b) (mat4-mm-impl a b)))
+
+  (define-instance (Multipliable Mat4F Vec4F Vec4F)
+    (inline)
+    (define (m* m v) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable Vec4F Mat4F Vec4F)
+    (inline)
+    (define (m* v m) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable MatNF MatNF MatNF)
+    (inline)
+    (define (m* a b) (matn-mm-impl a b))))
+
+(coalton-toplevel
+  (define-instance (Multipliable Mat2F Mat2D Mat2D)
+    (inline)
+    (define (m* a b) (mat2-mm-impl a b)))
+
+  (define-instance (Multipliable Mat2F Vec2D Vec2D)
+    (inline)
+    (define (m* m v) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Vec2F Mat2D Vec2D)
+    (inline)
+    (define (m* v m) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Mat3F Mat3D Mat3D)
+    (inline)
+    (define (m* a b) (mat3-mm-impl a b)))
+
+  (define-instance (Multipliable Mat3F Vec3D Vec3D)
+    (inline)
+    (define (m* m v) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Vec3F Mat3D Vec3D)
+    (inline)
+    (define (m* v m) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Mat4F Mat4D Mat4D)
+    (inline)
+    (define (m* a b) (mat4-mm-impl a b)))
+
+  (define-instance (Multipliable Mat4F Vec4D Vec4D)
+    (inline)
+    (define (m* m v) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable Vec4F Mat4D Vec4D)
+    (inline)
+    (define (m* v m) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable MatNF MatND MatND)
+    (inline)
+    (define (m* a b) (matn-mm-impl a b))))
+
+(coalton-toplevel
+  (define-instance (Multipliable Mat2D Mat2F Mat2D)
+    (inline)
+    (define (m* a b) (mat2-mm-impl a b)))
+
+  (define-instance (Multipliable Mat2D Vec2F Vec2D)
+    (inline)
+    (define (m* m v) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Vec2D Mat2F Vec2D)
+    (inline)
+    (define (m* v m) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Mat3D Mat3F Mat3D)
+    (inline)
+    (define (m* a b) (mat3-mm-impl a b)))
+
+  (define-instance (Multipliable Mat3D Vec3F Vec3D)
+    (inline)
+    (define (m* m v) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Vec3D Mat3F Vec3D)
+    (inline)
+    (define (m* v m) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Mat4D Mat4F Mat4D)
+    (inline)
+    (define (m* a b) (mat4-mm-impl a b)))
+
+  (define-instance (Multipliable Mat4D Vec4F Vec4D)
+    (inline)
+    (define (m* m v) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable Vec4D Mat4F Vec4D)
+    (inline)
+    (define (m* v m) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable MatND MatNF MatND)
+    (inline)
+    (define (m* a b) (matn-mm-impl a b))))
+
+(coalton-toplevel
+  (define-instance (Multipliable Mat2D Mat2D Mat2D)
+    (inline)
+    (define (m* a b) (mat2-mm-impl a b)))
+
+  (define-instance (Multipliable Mat2D Vec2D Vec2D)
+    (inline)
+    (define (m* m v) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Vec2D Mat2D Vec2D)
+    (inline)
+    (define (m* v m) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Mat3D Mat3D Mat3D)
+    (inline)
+    (define (m* a b) (mat3-mm-impl a b)))
+
+  (define-instance (Multipliable Mat3D Vec3D Vec3D)
+    (inline)
+    (define (m* m v) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Vec3D Mat3D Vec3D)
+    (inline)
+    (define (m* v m) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Mat4D Mat4D Mat4D)
+    (inline)
+    (define (m* a b) (mat4-mm-impl a b)))
+
+  (define-instance (Multipliable Mat4D Vec4D Vec4D)
+    (inline)
+    (define (m* m v) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable Vec4D Mat4D Vec4D)
+    (inline)
+    (define (m* v m) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable MatND MatND MatND)
+    (inline)
+    (define (m* a b) (matn-mm-impl a b))))
+
+(coalton-toplevel
+  (define-instance (Multipliable Mat2R Mat2R Mat2R)
+    (inline)
+    (define (m* a b) (mat2-mm-impl a b)))
+
+  (define-instance (Multipliable Mat2R Vec2R Vec2R)
+    (inline)
+    (define (m* m v) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Vec2R Mat2R Vec2R)
+    (inline)
+    (define (m* v m) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Mat3R Mat3R Mat3R)
+    (inline)
+    (define (m* a b) (mat3-mm-impl a b)))
+
+  (define-instance (Multipliable Mat3R Vec3R Vec3R)
+    (inline)
+    (define (m* m v) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Vec3R Mat3R Vec3R)
+    (inline)
+    (define (m* v m) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Mat4R Mat4R Mat4R)
+    (inline)
+    (define (m* a b) (mat4-mm-impl a b)))
+
+  (define-instance (Multipliable Mat4R Vec4R Vec4R)
+    (inline)
+    (define (m* m v) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable Vec4R Mat4R Vec4R)
+    (inline)
+    (define (m* v m) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable MatNR MatNR MatNR)
+    (inline)
+    (define (m* a b) (matn-mm-impl a b))))
+
+(coalton-toplevel
+  (define-instance (Multipliable Mat2I Mat2I Mat2I)
+    (inline)
+    (define (m* a b) (mat2-mm-impl a b)))
+
+  (define-instance (Multipliable Mat2I Vec2I Vec2I)
+    (inline)
+    (define (m* m v) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Vec2I Mat2I Vec2I)
+    (inline)
+    (define (m* v m) (mat2-mv-impl m v)))
+
+  (define-instance (Multipliable Mat3I Mat3I Mat3I)
+    (inline)
+    (define (m* a b) (mat3-mm-impl a b)))
+
+  (define-instance (Multipliable Mat3I Vec3I Vec3I)
+    (inline)
+    (define (m* m v) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Vec3I Mat3I Vec3I)
+    (inline)
+    (define (m* v m) (mat3-mv-impl m v)))
+
+  (define-instance (Multipliable Mat4I Mat4I Mat4I)
+    (inline)
+    (define (m* a b) (mat4-mm-impl a b)))
+
+  (define-instance (Multipliable Mat4I Vec4I Vec4I)
+    (inline)
+    (define (m* m v) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable Vec4I Mat4I Vec4I)
+    (inline)
+    (define (m* v m) (mat4-mv-impl m v)))
+
+  (define-instance (Multipliable MatNI MatNI MatNI)
+    (inline)
+    (define (m* a b) (matn-mm-impl a b))))
