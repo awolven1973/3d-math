@@ -18,7 +18,7 @@
 
 (cl:defun mperspective-vulkan (fovy aspect-ratio near far)
   "Vulkan perspective projection with double-float coefficients; FOVY in degrees."
-  (3dm.coalton:mperspective-vulkan-d
+  (3dm.coalton::%mperspective-vulkan-d
    (cl:coerce fovy 'cl:double-float)
    (cl:coerce aspect-ratio 'cl:double-float)
    (cl:coerce near 'cl:double-float)
@@ -26,7 +26,7 @@
 
 (cl:defun mortho-vulkan (left right bottom top near far)
   "Vulkan orthographic projection with double-float coefficients."
-  (3dm.coalton:mortho-vulkan-d
+  (3dm.coalton::%mortho-vulkan-d
    (cl:coerce left 'cl:double-float) (cl:coerce right 'cl:double-float)
    (cl:coerce bottom 'cl:double-float) (cl:coerce top 'cl:double-float)
    (cl:coerce near 'cl:double-float) (cl:coerce far 'cl:double-float)))
@@ -60,7 +60,7 @@
 
 (cl:defun mperspective-vulkan (fovy aspect-ratio near far)
   "Vulkan perspective projection with single-float coefficients; FOVY in degrees."
-  (3dm.coalton:mperspective-vulkan-f
+  (3dm.coalton::%mperspective-vulkan-f
    (cl:coerce fovy 'cl:double-float)
    (3dm-def::clampf aspect-ratio)
    (3dm-def::clampf near)
@@ -68,7 +68,7 @@
 
 (cl:defun mortho-vulkan (left right bottom top near far)
   "Vulkan orthographic projection with single-float coefficients."
-  (3dm.coalton:mortho-vulkan-f
+  (3dm.coalton::%mortho-vulkan-f
    (3dm-def::clampf left) (3dm-def::clampf right)
    (3dm-def::clampf bottom) (3dm-def::clampf top)
    (3dm-def::clampf near) (3dm-def::clampf far)))

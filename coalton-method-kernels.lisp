@@ -29,7 +29,7 @@
 
   (defun coalton-dot-form (a-type b-type a-forms b-forms)
     (let* ((n (length a-forms))
-           (name (format nil "DOT~D-~A~A" n
+           (name (format nil "%DOT~D-~A~A" n
                          (coalton-precision a-type)
                          (coalton-precision b-type)))
            (fn (or (find-symbol name :3dm.coalton)
@@ -39,7 +39,7 @@
               ,@(mapcar (lambda (form) (coalton-argument b-type form)) b-forms)))))
 
   (defun coalton-accumulate-form (a-type b-type c-type acc a b)
-    (let* ((name (format nil "ACCUMULATE-~A~A"
+    (let* ((name (format nil "%ACCUMULATE-~A~A"
                          (coalton-precision a-type)
                          (coalton-precision b-type)))
            (fn (or (find-symbol name :3dm.coalton)

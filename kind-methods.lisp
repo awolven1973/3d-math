@@ -126,7 +126,7 @@
                   (kind-array-conversion-form (kind-storage-form class object) target))))))
 
   (defun kind-kernel-symbol (name precision)
-    (or (find-symbol (format nil "~A-~A" name (symbol-name precision)) :3dm.coalton)
+    (or (find-symbol (format nil "%~A-~A" name (symbol-name precision)) :3dm.coalton)
         (error "No concrete Coalton entry point for ~A/~A" name precision)))
 
   (defun expand-kind-template (form bindings)

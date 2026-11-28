@@ -107,7 +107,7 @@
   (let ((v (3dm.d:vec3 1 2 3)))
     (assert (eq v (3dm:coerce-to-double-float v)))
     (assert (typep (3dm:coerce-to-single-float v) '3dm.f:vec3))
-    (assert (typep (3dm.coalton::vec3-add-d v v) '3dm.d:vec3))))
+    (assert (typep (3dm.coalton::%vec3-add-d v v) '3dm.d:vec3))))
 
 ;; Inspect generated methods without sealing an unrelated standard generic function.
 (defun test-kind-macro-expansion ()
