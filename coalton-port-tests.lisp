@@ -138,8 +138,35 @@
       (setf (e 1 2) 11d0))
     (assert (= (3dm-def::%matrix-ref m 1 2) 11))))
 
+(defun test-fast-matref-runtime-dispatch ()
+  (macrolet ((check-family (accessor mat2 mat3 mat4 matn value)
+               `(dolist (entry (list (cons 2 (,mat2))
+                                     (cons 3 (,mat3))
+                                     (cons 4 (,mat4))
+                                     (cons 2 (,matn 2 3))))
+                  (destructuring-bind (width . matrix) entry
+                    (let ((matrix-evaluations 0)
+                          (width-evaluations 0))
+                      (,accessor (e (progn (incf matrix-evaluations) matrix)
+                                    (progn (incf width-evaluations) width))
+                        (assert (zerop (e 1 1)))
+                        (setf (e 1 1) ,value)
+                        (assert (= (e 1 1) ,value)))
+                      (assert (= matrix-evaluations width-evaluations 1))
+                      (assert (= (aref (3dm:marr matrix) (1+ width))
+                                 ,value)))))))
+    (check-family 3dm.d::with-fast-matref
+                  3dm.d:mat2 3dm.d:mat3 3dm.d:mat4 3dm.d:matn 7d0)
+    (check-family 3dm.f::with-fast-matref
+                  3dm.f:mat2 3dm.f:mat3 3dm.f:mat4 3dm.f:matn 7f0)
+    (check-family 3dm.rat::with-fast-matref
+                  3dm.rat:mat2 3dm.rat:mat3 3dm.rat:mat4 3dm.rat:matn 7/3)
+    (check-family 3dm.fix::with-fast-matref
+                  3dm.fix:mat2 3dm.fix:mat3 3dm.fix:mat4 3dm.fix:matn 7)))
+
 (defun run-tests ()
   (test-fast-matref)
+  (test-fast-matref-runtime-dispatch)
   (test-kind-macro-expansion)
   (test-concrete-kinds)
   (test-clampf)
