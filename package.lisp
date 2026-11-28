@@ -86,15 +86,6 @@
   (:export #:define-vecx-accessor
 	   #:defsealed
            #:defkindmethod #:kind-precision #:kind-specializer
-	   #:define-vec2-type
-	   #:define-vec3-type
-	   #:define-vec4-type
-	   #:define-mat2-type
-	   #:define-mat3-type
-	   #:define-mat4-type
-	   #:define-matn-type
-	   #:define-quat-type
-	   #:define-dquat-type
 	   #:define-with-vec2-macro
 	   #:define-with-vec3-macro
 	   #:define-with-vec4-macro
