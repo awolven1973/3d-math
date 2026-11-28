@@ -84,7 +84,7 @@ Preserve the sign of floating-point zero and of values rounded to zero."
 			(2 ',(intern "MARR2" *package*))
 			(3 ',(intern "MARR3" *package*))
 			(4 ',(intern "MARR4" *package*))
-			(T ',(intern "MARR" *package*)))
+			(T '3dm:marr))
 		     ,3dm::mat)))
 	  (declare (ignorable ,w))
 	  (macrolet ((,3dm::accessor (,x &optional ,y) ;;(,y &optional ,x) ;; was row major, now column major

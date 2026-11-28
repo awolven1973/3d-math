@@ -34,6 +34,7 @@
 	   #:v*
 	   #:v/
 	   #:orthogonalize
+	   #:marr
 	   #:mcol
 	   #:mrow
 	   #:m*
