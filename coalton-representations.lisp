@@ -22,7 +22,13 @@
            #:mat2-ref #:mat3-ref #:mat4-ref #:matn-ref
            #:matn-rows #:matn-cols
            #:ScalarProduct #:scalar-product
-           #:Multipliable #:m*
+           #:Multipliable #:binary-m* #:m*
+           #:MatrixAccess #:marr #:mref #:mrows #:mcols
+           #:MatrixTranspose #:mtranspose
+           #:MatrixDeterminant #:mdet
+           #:MatrixInverse #:minv
+           #:MatrixTransform #:mtranslate #:mscale
+           #:MatrixLookat #:mlookat
            #:VectorArithmetic #:VectorDivision #:VectorEquality #:VectorComparison
            #:VectorMetric #:VectorNorm #:VectorCross
            #:binary-v+ #:binary-v- #:binary-v* #:binary-v/
