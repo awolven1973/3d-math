@@ -91,8 +91,8 @@
     (%vec2sqrlength (%vec2- a b)))
 
   (inline)
-  (declare vec2-lerp ((Vec2Rep :v2 :a) (Num :a) => :v2 * :v2 * :a -> :v2))
-  (define (vec2-lerp arg-1 arg-2 s)
+  (declare %vec2lerp ((Vec2Rep :v2 :a) (Num :a) => :v2 * :v2 * :a -> :v2))
+  (define (%vec2lerp arg-1 arg-2 s)
     (let ((a0 (vec2-component-0 arg-1)) (a1 (vec2-component-1 arg-1)) (b0 (vec2-component-0 arg-2))
           (b1 (vec2-component-1 arg-2)))
       (Vec2 (+ a0 (* (- b0 a0) s))
@@ -229,8 +229,8 @@
     (%vec3sqrlength (%vec3- a b)))
 
   (inline)
-  (declare vec3-lerp ((Vec3Rep :v3 :a) (Num :a) => :v3 * :v3 * :a -> :v3))
-  (define (vec3-lerp arg-1 arg-2 s)
+  (declare %vec3lerp ((Vec3Rep :v3 :a) (Num :a) => :v3 * :v3 * :a -> :v3))
+  (define (%vec3lerp arg-1 arg-2 s)
     (let ((a0 (vec3-component-0 arg-1)) (a1 (vec3-component-1 arg-1)) (a2 (vec3-component-2 arg-1)) (b0 (vec3-component-0 arg-2)) (b1 (vec3-component-1 arg-2))
           (b2 (vec3-component-2 arg-2)))
       (Vec3 (+ a0 (* (- b0 a0) s))
@@ -432,8 +432,8 @@
     (%vec4sqrlength (%vec4- a b)))
 
   (inline)
-  (declare vec4-lerp ((Vec4Rep :v4 :a) (Num :a) => :v4 * :v4 * :a -> :v4))
-  (define (vec4-lerp arg-1 arg-2 s)
+  (declare %vec4lerp ((Vec4Rep :v4 :a) (Num :a) => :v4 * :v4 * :a -> :v4))
+  (define (%vec4lerp arg-1 arg-2 s)
     (let ((a0 (vec4-component-0 arg-1)) (a1 (vec4-component-1 arg-1)) (a2 (vec4-component-2 arg-1)) (a3 (vec4-component-3 arg-1)) (b0 (vec4-component-0 arg-2)) (b1 (vec4-component-1 arg-2)) (b2 (vec4-component-2 arg-2))
           (b3 (vec4-component-3 arg-2)))
       (Vec4 (+ a0 (* (- b0 a0) s))
@@ -1247,8 +1247,8 @@
       (- (- (- (* aw bw) (* ax bx))    (* ay by)) (* az bz)))))
 
   (inline)
-  (declare lerp ((QuatRep :q :a) (Num :a) => :q * :q * :a -> :q))
-  (define (lerp arg-1 arg-2 s)
+  (declare %quatlerp ((QuatRep :q :a) (Num :a) => :q * :q * :a -> :q))
+  (define (%quatlerp arg-1 arg-2 s)
     (let ((ax (qx arg-1)) (ay (qy arg-1)) (az (qz arg-1)) (aw (qw arg-1)) (bx (qx arg-2)) (by (qy arg-2)) (bz (qz arg-2))
           (bw (qw arg-2)))
       (Quat (+ ax (* (- bx ax) s))
@@ -1894,4 +1894,75 @@
   (define-instance (MatrixTranspose MatNI)
     (inline)
     (define (mtranspose m) (%matntranspose m)))
+)
+
+;;;; Shared vector and quaternion linear interpolation.
+(coalton-toplevel
+  (define-class (Interpolatable :v :a (:v -> :a))
+    (lerp (:v * :v * :a -> :v))))
+
+(coalton-toplevel
+  (define-instance (Interpolatable Vec2F F32)
+    (inline)
+    (define (lerp a b s) (%vec2lerp a b s)))
+
+  (define-instance (Interpolatable Vec2D F64)
+    (inline)
+    (define (lerp a b s) (%vec2lerp a b s)))
+
+  (define-instance (Interpolatable Vec2R Fraction)
+    (inline)
+    (define (lerp a b s) (%vec2lerp a b s)))
+
+  (define-instance (Interpolatable Vec2I IFix)
+    (inline)
+    (define (lerp a b s) (%vec2lerp a b s)))
+
+  (define-instance (Interpolatable Vec3F F32)
+    (inline)
+    (define (lerp a b s) (%vec3lerp a b s)))
+
+  (define-instance (Interpolatable Vec3D F64)
+    (inline)
+    (define (lerp a b s) (%vec3lerp a b s)))
+
+  (define-instance (Interpolatable Vec3R Fraction)
+    (inline)
+    (define (lerp a b s) (%vec3lerp a b s)))
+
+  (define-instance (Interpolatable Vec3I IFix)
+    (inline)
+    (define (lerp a b s) (%vec3lerp a b s)))
+
+  (define-instance (Interpolatable Vec4F F32)
+    (inline)
+    (define (lerp a b s) (%vec4lerp a b s)))
+
+  (define-instance (Interpolatable Vec4D F64)
+    (inline)
+    (define (lerp a b s) (%vec4lerp a b s)))
+
+  (define-instance (Interpolatable Vec4R Fraction)
+    (inline)
+    (define (lerp a b s) (%vec4lerp a b s)))
+
+  (define-instance (Interpolatable Vec4I IFix)
+    (inline)
+    (define (lerp a b s) (%vec4lerp a b s)))
+
+  (define-instance (Interpolatable QuatF F32)
+    (inline)
+    (define (lerp a b s) (%quatlerp a b s)))
+
+  (define-instance (Interpolatable QuatD F64)
+    (inline)
+    (define (lerp a b s) (%quatlerp a b s)))
+
+  (define-instance (Interpolatable QuatR Fraction)
+    (inline)
+    (define (lerp a b s) (%quatlerp a b s)))
+
+  (define-instance (Interpolatable QuatI IFix)
+    (inline)
+    (define (lerp a b s) (%quatlerp a b s)))
 )

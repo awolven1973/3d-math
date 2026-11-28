@@ -1122,6 +1122,138 @@
         (values)))))
 
 (coalton-toplevel
+  (declare test-lerp-2f (Void -> Void))
+  (define (test-lerp-2f)
+    (let ((a (the Vec2F (Vec2 2.0f0 2.0f0)))
+          (b (the Vec2F (Vec2 6.0f0 6.0f0))))
+      (progn
+        (check (v= (lerp a b 0.0f0) a) "Vec2F lerp start")
+        (check (v= (lerp a b 1.0f0) b) "Vec2F lerp end")
+        (check (v= (lerp a b 0.5f0) (the Vec2F (Vec2 4.0f0 4.0f0))) "Vec2F lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-2d (Void -> Void))
+  (define (test-lerp-2d)
+    (let ((a (the Vec2D (Vec2 2.0d0 2.0d0)))
+          (b (the Vec2D (Vec2 6.0d0 6.0d0))))
+      (progn
+        (check (v= (lerp a b 0.0d0) a) "Vec2D lerp start")
+        (check (v= (lerp a b 1.0d0) b) "Vec2D lerp end")
+        (check (v= (lerp a b 0.5d0) (the Vec2D (Vec2 4.0d0 4.0d0))) "Vec2D lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-2r (Void -> Void))
+  (define (test-lerp-2r)
+    (let ((a (the Vec2R (Vec2 (coalton/math/fraction:mkFraction 2 1) (coalton/math/fraction:mkFraction 2 1))))
+          (b (the Vec2R (Vec2 (coalton/math/fraction:mkFraction 6 1) (coalton/math/fraction:mkFraction 6 1)))))
+      (progn
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 0 1)) a) "Vec2R lerp start")
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 1 1)) b) "Vec2R lerp end")
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 1 2)) (the Vec2R (Vec2 (coalton/math/fraction:mkFraction 4 1) (coalton/math/fraction:mkFraction 4 1)))) "Vec2R lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-2i (Void -> Void))
+  (define (test-lerp-2i)
+    (let ((a (the Vec2I (Vec2 (the IFix 2) (the IFix 2))))
+          (b (the Vec2I (Vec2 (the IFix 6) (the IFix 6)))))
+      (progn
+        (check (v= (lerp a b (the IFix 0)) a) "Vec2I lerp start")
+        (check (v= (lerp a b (the IFix 1)) b) "Vec2I lerp end")
+        (check (v= (lerp a b (the IFix 2)) (the Vec2I (Vec2 (the IFix 10) (the IFix 10)))) "Vec2I lerp extrapolation")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-3f (Void -> Void))
+  (define (test-lerp-3f)
+    (let ((a (the Vec3F (Vec3 2.0f0 2.0f0 2.0f0)))
+          (b (the Vec3F (Vec3 6.0f0 6.0f0 6.0f0))))
+      (progn
+        (check (v= (lerp a b 0.0f0) a) "Vec3F lerp start")
+        (check (v= (lerp a b 1.0f0) b) "Vec3F lerp end")
+        (check (v= (lerp a b 0.5f0) (the Vec3F (Vec3 4.0f0 4.0f0 4.0f0))) "Vec3F lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-3d (Void -> Void))
+  (define (test-lerp-3d)
+    (let ((a (the Vec3D (Vec3 2.0d0 2.0d0 2.0d0)))
+          (b (the Vec3D (Vec3 6.0d0 6.0d0 6.0d0))))
+      (progn
+        (check (v= (lerp a b 0.0d0) a) "Vec3D lerp start")
+        (check (v= (lerp a b 1.0d0) b) "Vec3D lerp end")
+        (check (v= (lerp a b 0.5d0) (the Vec3D (Vec3 4.0d0 4.0d0 4.0d0))) "Vec3D lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-3r (Void -> Void))
+  (define (test-lerp-3r)
+    (let ((a (the Vec3R (Vec3 (coalton/math/fraction:mkFraction 2 1) (coalton/math/fraction:mkFraction 2 1) (coalton/math/fraction:mkFraction 2 1))))
+          (b (the Vec3R (Vec3 (coalton/math/fraction:mkFraction 6 1) (coalton/math/fraction:mkFraction 6 1) (coalton/math/fraction:mkFraction 6 1)))))
+      (progn
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 0 1)) a) "Vec3R lerp start")
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 1 1)) b) "Vec3R lerp end")
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 1 2)) (the Vec3R (Vec3 (coalton/math/fraction:mkFraction 4 1) (coalton/math/fraction:mkFraction 4 1) (coalton/math/fraction:mkFraction 4 1)))) "Vec3R lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-3i (Void -> Void))
+  (define (test-lerp-3i)
+    (let ((a (the Vec3I (Vec3 (the IFix 2) (the IFix 2) (the IFix 2))))
+          (b (the Vec3I (Vec3 (the IFix 6) (the IFix 6) (the IFix 6)))))
+      (progn
+        (check (v= (lerp a b (the IFix 0)) a) "Vec3I lerp start")
+        (check (v= (lerp a b (the IFix 1)) b) "Vec3I lerp end")
+        (check (v= (lerp a b (the IFix 2)) (the Vec3I (Vec3 (the IFix 10) (the IFix 10) (the IFix 10)))) "Vec3I lerp extrapolation")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-4f (Void -> Void))
+  (define (test-lerp-4f)
+    (let ((a (the Vec4F (Vec4 2.0f0 2.0f0 2.0f0 2.0f0)))
+          (b (the Vec4F (Vec4 6.0f0 6.0f0 6.0f0 6.0f0))))
+      (progn
+        (check (v= (lerp a b 0.0f0) a) "Vec4F lerp start")
+        (check (v= (lerp a b 1.0f0) b) "Vec4F lerp end")
+        (check (v= (lerp a b 0.5f0) (the Vec4F (Vec4 4.0f0 4.0f0 4.0f0 4.0f0))) "Vec4F lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-4d (Void -> Void))
+  (define (test-lerp-4d)
+    (let ((a (the Vec4D (Vec4 2.0d0 2.0d0 2.0d0 2.0d0)))
+          (b (the Vec4D (Vec4 6.0d0 6.0d0 6.0d0 6.0d0))))
+      (progn
+        (check (v= (lerp a b 0.0d0) a) "Vec4D lerp start")
+        (check (v= (lerp a b 1.0d0) b) "Vec4D lerp end")
+        (check (v= (lerp a b 0.5d0) (the Vec4D (Vec4 4.0d0 4.0d0 4.0d0 4.0d0))) "Vec4D lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-4r (Void -> Void))
+  (define (test-lerp-4r)
+    (let ((a (the Vec4R (Vec4 (coalton/math/fraction:mkFraction 2 1) (coalton/math/fraction:mkFraction 2 1) (coalton/math/fraction:mkFraction 2 1) (coalton/math/fraction:mkFraction 2 1))))
+          (b (the Vec4R (Vec4 (coalton/math/fraction:mkFraction 6 1) (coalton/math/fraction:mkFraction 6 1) (coalton/math/fraction:mkFraction 6 1) (coalton/math/fraction:mkFraction 6 1)))))
+      (progn
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 0 1)) a) "Vec4R lerp start")
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 1 1)) b) "Vec4R lerp end")
+        (check (v= (lerp a b (coalton/math/fraction:mkFraction 1 2)) (the Vec4R (Vec4 (coalton/math/fraction:mkFraction 4 1) (coalton/math/fraction:mkFraction 4 1) (coalton/math/fraction:mkFraction 4 1) (coalton/math/fraction:mkFraction 4 1)))) "Vec4R lerp midpoint")
+        (values)))))
+
+(coalton-toplevel
+  (declare test-lerp-4i (Void -> Void))
+  (define (test-lerp-4i)
+    (let ((a (the Vec4I (Vec4 (the IFix 2) (the IFix 2) (the IFix 2) (the IFix 2))))
+          (b (the Vec4I (Vec4 (the IFix 6) (the IFix 6) (the IFix 6) (the IFix 6)))))
+      (progn
+        (check (v= (lerp a b (the IFix 0)) a) "Vec4I lerp start")
+        (check (v= (lerp a b (the IFix 1)) b) "Vec4I lerp end")
+        (check (v= (lerp a b (the IFix 2)) (the Vec4I (Vec4 (the IFix 10) (the IFix 10) (the IFix 10) (the IFix 10)))) "Vec4I lerp extrapolation")
+        (values)))))
+
+(coalton-toplevel
   (declare run-tests (Void -> Void))
   (define (run-tests)
     (progn
@@ -1214,4 +1346,16 @@
       (test-lookat-handedness-f)
       (test-lookat-handedness-d)
       (test-quaternion-public-operators)
+      (test-lerp-2f)
+      (test-lerp-2d)
+      (test-lerp-2r)
+      (test-lerp-2i)
+      (test-lerp-3f)
+      (test-lerp-3d)
+      (test-lerp-3r)
+      (test-lerp-3i)
+      (test-lerp-4f)
+      (test-lerp-4d)
+      (test-lerp-4r)
+      (test-lerp-4i)
       (values))))

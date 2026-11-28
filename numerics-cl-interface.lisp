@@ -200,17 +200,17 @@
   (inline)
   (monomorphize)
   (declare vec2-lerp-f (Vec2F * Vec2F * F32 -> Vec2F))
-  (define (vec2-lerp-f p0 p1 p2) (vec2-lerp p0 p1 p2))
+  (define (vec2-lerp-f p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)
   (declare vec2-lerp-d (Vec2D * Vec2D * F64 -> Vec2D))
-  (define (vec2-lerp-d p0 p1 p2) (vec2-lerp p0 p1 p2))
+  (define (vec2-lerp-d p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)
   (declare vec2-lerp-r (Vec2R * Vec2R * Fraction -> Vec2R))
-  (define (vec2-lerp-r p0 p1 p2) (vec2-lerp p0 p1 p2))
+  (define (vec2-lerp-r p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)
@@ -515,17 +515,17 @@
   (inline)
   (monomorphize)
   (declare vec3-lerp-f (Vec3F * Vec3F * F32 -> Vec3F))
-  (define (vec3-lerp-f p0 p1 p2) (vec3-lerp p0 p1 p2))
+  (define (vec3-lerp-f p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)
   (declare vec3-lerp-d (Vec3D * Vec3D * F64 -> Vec3D))
-  (define (vec3-lerp-d p0 p1 p2) (vec3-lerp p0 p1 p2))
+  (define (vec3-lerp-d p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)
   (declare vec3-lerp-r (Vec3R * Vec3R * Fraction -> Vec3R))
-  (define (vec3-lerp-r p0 p1 p2) (vec3-lerp p0 p1 p2))
+  (define (vec3-lerp-r p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)
@@ -830,17 +830,17 @@
   (inline)
   (monomorphize)
   (declare vec4-lerp-f (Vec4F * Vec4F * F32 -> Vec4F))
-  (define (vec4-lerp-f p0 p1 p2) (vec4-lerp p0 p1 p2))
+  (define (vec4-lerp-f p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)
   (declare vec4-lerp-d (Vec4D * Vec4D * F64 -> Vec4D))
-  (define (vec4-lerp-d p0 p1 p2) (vec4-lerp p0 p1 p2))
+  (define (vec4-lerp-d p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)
   (declare vec4-lerp-r (Vec4R * Vec4R * Fraction -> Vec4R))
-  (define (vec4-lerp-r p0 p1 p2) (vec4-lerp p0 p1 p2))
+  (define (vec4-lerp-r p0 p1 p2) (lerp p0 p1 p2))
 
   (inline)
   (monomorphize)

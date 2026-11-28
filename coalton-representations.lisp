@@ -6,7 +6,8 @@
   (:export #:Vec2 #:Vec3 #:Vec4
            #:Quat #:DQuat
            #:qx #:qy #:qz #:qw
-           #:qconjugate #:binary-q* #:q* #:lerp #:rotate-vector #:qrotation
+           #:qconjugate #:binary-q* #:q* #:rotate-vector #:qrotation
+           #:Interpolatable #:lerp
            #:quaternion-from-to #:quaternion-x-axis #:quaternion-y-axis #:quaternion-z-axis
            #:matrix-from-quaternion
            #:Vec2Rep #:Vec3Rep #:Vec4Rep #:Mat2Rep #:Mat3Rep #:Mat4Rep #:MatNRep #:QuatRep #:DQuatRep
