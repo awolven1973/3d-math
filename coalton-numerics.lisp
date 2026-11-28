@@ -1560,3 +1560,397 @@
                  0 (/ 2 bu) 0 (negate (/ (+ bottom top) bu))
                  0 0 (/ 1 nf) (/ near nf)
                  0 0 0 1))))
+
+;;;; Public statically typed matrix protocol.
+;;;; Translation and scaling are non-destructive, unlike CL NMTRANSLATE/NMSCALE.
+
+(coalton-toplevel
+  (define-class (MatrixAccess :m :a (:m -> :a))
+    (marr (:m -> (arr:LispArray :a)))
+    (mref (:m * UFix * UFix -> :a))
+    (mrows (:m -> UFix))
+    (mcols (:m -> UFix))))
+
+(coalton-toplevel
+  (define-class (MatrixTranspose :m)
+    (mtranspose (:m -> :m))))
+
+(coalton-toplevel
+  (define-class (MatrixDeterminant :m :a (:m -> :a))
+    (mdet (:m -> :a))))
+
+(coalton-toplevel
+  (define-class (MatrixInverse :m)
+    (minv (:m -> :m))))
+
+(coalton-toplevel
+  (define-class (MatrixTransform :m :v (:m -> :v))
+    (mtranslate (:m * :v -> :m))
+    (mscale (:m * :v -> :m))))
+
+(coalton-toplevel
+  (define-class (MatrixLookat :v :m (:v -> :m))
+    (mlookat (:v * :v * :v -> :m))))
+
+(coalton-toplevel
+  ;; Transpose a rectangular matrix directly into column-major storage.
+  (declare matn-transpose ((MatNRep :m :a) (types:RuntimeRepr :a) => :m -> :m))
+  (define (matn-transpose m)
+    (let ((rows (matn-rows m))
+          (cols (matn-cols m)))
+      (let ((out (arr:make-uninitialized (* rows cols))))
+        (progn
+          (rec rows-loop ((i 0))
+            (if (== i rows)
+                (values)
+                (progn
+                  (rec cols-loop ((j 0))
+                    (if (== j cols)
+                        (values)
+                        (progn
+                          (arr:set! out (+ j (* i cols)) (matn-ref m i j))
+                          (cols-loop (+ j 1)))))
+                  (rows-loop (+ i 1)))))
+          (matn-data cols rows out))))))
+
+(coalton-toplevel
+  (define-instance (MatrixAccess Mat2F F32)
+    (inline)
+    (define (marr m) (mat2-storage m))
+    (inline)
+    (define (mref m row col) (mat2-ref m row col))
+    (inline)
+    (define (mrows m) 2)
+    (inline)
+    (define (mcols m) 2))
+
+  (define-instance (MatrixTranspose Mat2F)
+    (inline)
+    (define (mtranspose m) (mat2-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat2F F32)
+    (inline)
+    (define (mdet m) (mat2-det m)))
+
+  (define-instance (MatrixInverse Mat2F)
+    (inline)
+    (define (minv m) (mat2-inverse m)))
+
+  (define-instance (MatrixAccess Mat2D F64)
+    (inline)
+    (define (marr m) (mat2-storage m))
+    (inline)
+    (define (mref m row col) (mat2-ref m row col))
+    (inline)
+    (define (mrows m) 2)
+    (inline)
+    (define (mcols m) 2))
+
+  (define-instance (MatrixTranspose Mat2D)
+    (inline)
+    (define (mtranspose m) (mat2-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat2D F64)
+    (inline)
+    (define (mdet m) (mat2-det m)))
+
+  (define-instance (MatrixInverse Mat2D)
+    (inline)
+    (define (minv m) (mat2-inverse m)))
+
+  (define-instance (MatrixAccess Mat2R Fraction)
+    (inline)
+    (define (marr m) (mat2-storage m))
+    (inline)
+    (define (mref m row col) (mat2-ref m row col))
+    (inline)
+    (define (mrows m) 2)
+    (inline)
+    (define (mcols m) 2))
+
+  (define-instance (MatrixTranspose Mat2R)
+    (inline)
+    (define (mtranspose m) (mat2-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat2R Fraction)
+    (inline)
+    (define (mdet m) (mat2-det m)))
+
+  (define-instance (MatrixInverse Mat2R)
+    (inline)
+    (define (minv m) (mat2-inverse m)))
+
+  (define-instance (MatrixAccess Mat2I IFix)
+    (inline)
+    (define (marr m) (mat2-storage m))
+    (inline)
+    (define (mref m row col) (mat2-ref m row col))
+    (inline)
+    (define (mrows m) 2)
+    (inline)
+    (define (mcols m) 2))
+
+  (define-instance (MatrixTranspose Mat2I)
+    (inline)
+    (define (mtranspose m) (mat2-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat2I IFix)
+    (inline)
+    (define (mdet m) (mat2-det m)))
+
+  (define-instance (MatrixAccess Mat3F F32)
+    (inline)
+    (define (marr m) (mat3-storage m))
+    (inline)
+    (define (mref m row col) (mat3-ref m row col))
+    (inline)
+    (define (mrows m) 3)
+    (inline)
+    (define (mcols m) 3))
+
+  (define-instance (MatrixTranspose Mat3F)
+    (inline)
+    (define (mtranspose m) (mat3-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat3F F32)
+    (inline)
+    (define (mdet m) (mat3-det m)))
+
+  (define-instance (MatrixInverse Mat3F)
+    (inline)
+    (define (minv m) (mat3-inverse m)))
+
+  (define-instance (MatrixAccess Mat3D F64)
+    (inline)
+    (define (marr m) (mat3-storage m))
+    (inline)
+    (define (mref m row col) (mat3-ref m row col))
+    (inline)
+    (define (mrows m) 3)
+    (inline)
+    (define (mcols m) 3))
+
+  (define-instance (MatrixTranspose Mat3D)
+    (inline)
+    (define (mtranspose m) (mat3-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat3D F64)
+    (inline)
+    (define (mdet m) (mat3-det m)))
+
+  (define-instance (MatrixInverse Mat3D)
+    (inline)
+    (define (minv m) (mat3-inverse m)))
+
+  (define-instance (MatrixAccess Mat3R Fraction)
+    (inline)
+    (define (marr m) (mat3-storage m))
+    (inline)
+    (define (mref m row col) (mat3-ref m row col))
+    (inline)
+    (define (mrows m) 3)
+    (inline)
+    (define (mcols m) 3))
+
+  (define-instance (MatrixTranspose Mat3R)
+    (inline)
+    (define (mtranspose m) (mat3-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat3R Fraction)
+    (inline)
+    (define (mdet m) (mat3-det m)))
+
+  (define-instance (MatrixInverse Mat3R)
+    (inline)
+    (define (minv m) (mat3-inverse m)))
+
+  (define-instance (MatrixAccess Mat3I IFix)
+    (inline)
+    (define (marr m) (mat3-storage m))
+    (inline)
+    (define (mref m row col) (mat3-ref m row col))
+    (inline)
+    (define (mrows m) 3)
+    (inline)
+    (define (mcols m) 3))
+
+  (define-instance (MatrixTranspose Mat3I)
+    (inline)
+    (define (mtranspose m) (mat3-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat3I IFix)
+    (inline)
+    (define (mdet m) (mat3-det m)))
+
+  (define-instance (MatrixAccess Mat4F F32)
+    (inline)
+    (define (marr m) (mat4-storage m))
+    (inline)
+    (define (mref m row col) (mat4-ref m row col))
+    (inline)
+    (define (mrows m) 4)
+    (inline)
+    (define (mcols m) 4))
+
+  (define-instance (MatrixTranspose Mat4F)
+    (inline)
+    (define (mtranspose m) (mat4-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat4F F32)
+    (inline)
+    (define (mdet m) (mat4-det m)))
+
+  (define-instance (MatrixInverse Mat4F)
+    (inline)
+    (define (minv m) (mat4-inverse m)))
+
+  (define-instance (MatrixTransform Mat4F Vec3F)
+    (inline)
+    (define (mtranslate m v) (mat4-translate m v))
+    (inline)
+    (define (mscale m v) (mat4-scale m v)))
+
+  (define-instance (MatrixLookat Vec3F Mat4F)
+    (inline)
+    (define (mlookat eye target up) (lookat eye target up)))
+
+  (define-instance (MatrixAccess Mat4D F64)
+    (inline)
+    (define (marr m) (mat4-storage m))
+    (inline)
+    (define (mref m row col) (mat4-ref m row col))
+    (inline)
+    (define (mrows m) 4)
+    (inline)
+    (define (mcols m) 4))
+
+  (define-instance (MatrixTranspose Mat4D)
+    (inline)
+    (define (mtranspose m) (mat4-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat4D F64)
+    (inline)
+    (define (mdet m) (mat4-det m)))
+
+  (define-instance (MatrixInverse Mat4D)
+    (inline)
+    (define (minv m) (mat4-inverse m)))
+
+  (define-instance (MatrixTransform Mat4D Vec3D)
+    (inline)
+    (define (mtranslate m v) (mat4-translate m v))
+    (inline)
+    (define (mscale m v) (mat4-scale m v)))
+
+  (define-instance (MatrixLookat Vec3D Mat4D)
+    (inline)
+    (define (mlookat eye target up) (lookat eye target up)))
+
+  (define-instance (MatrixAccess Mat4R Fraction)
+    (inline)
+    (define (marr m) (mat4-storage m))
+    (inline)
+    (define (mref m row col) (mat4-ref m row col))
+    (inline)
+    (define (mrows m) 4)
+    (inline)
+    (define (mcols m) 4))
+
+  (define-instance (MatrixTranspose Mat4R)
+    (inline)
+    (define (mtranspose m) (mat4-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat4R Fraction)
+    (inline)
+    (define (mdet m) (mat4-det m)))
+
+  (define-instance (MatrixInverse Mat4R)
+    (inline)
+    (define (minv m) (mat4-inverse m)))
+
+  (define-instance (MatrixTransform Mat4R Vec3R)
+    (inline)
+    (define (mtranslate m v) (mat4-translate m v))
+    (inline)
+    (define (mscale m v) (mat4-scale m v)))
+
+  (define-instance (MatrixAccess Mat4I IFix)
+    (inline)
+    (define (marr m) (mat4-storage m))
+    (inline)
+    (define (mref m row col) (mat4-ref m row col))
+    (inline)
+    (define (mrows m) 4)
+    (inline)
+    (define (mcols m) 4))
+
+  (define-instance (MatrixTranspose Mat4I)
+    (inline)
+    (define (mtranspose m) (mat4-transpose m)))
+
+  (define-instance (MatrixDeterminant Mat4I IFix)
+    (inline)
+    (define (mdet m) (mat4-det m)))
+
+  (define-instance (MatrixTransform Mat4I Vec3I)
+    (inline)
+    (define (mtranslate m v) (mat4-translate m v))
+    (inline)
+    (define (mscale m v) (mat4-scale m v)))
+
+  (define-instance (MatrixAccess MatNF F32)
+    (inline)
+    (define (marr m) (matn-storage m))
+    (inline)
+    (define (mref m row col) (matn-ref m row col))
+    (inline)
+    (define (mrows m) (matn-rows m))
+    (inline)
+    (define (mcols m) (matn-cols m)))
+
+  (define-instance (MatrixTranspose MatNF)
+    (inline)
+    (define (mtranspose m) (matn-transpose m)))
+
+  (define-instance (MatrixAccess MatND F64)
+    (inline)
+    (define (marr m) (matn-storage m))
+    (inline)
+    (define (mref m row col) (matn-ref m row col))
+    (inline)
+    (define (mrows m) (matn-rows m))
+    (inline)
+    (define (mcols m) (matn-cols m)))
+
+  (define-instance (MatrixTranspose MatND)
+    (inline)
+    (define (mtranspose m) (matn-transpose m)))
+
+  (define-instance (MatrixAccess MatNR Fraction)
+    (inline)
+    (define (marr m) (matn-storage m))
+    (inline)
+    (define (mref m row col) (matn-ref m row col))
+    (inline)
+    (define (mrows m) (matn-rows m))
+    (inline)
+    (define (mcols m) (matn-cols m)))
+
+  (define-instance (MatrixTranspose MatNR)
+    (inline)
+    (define (mtranspose m) (matn-transpose m)))
+
+  (define-instance (MatrixAccess MatNI IFix)
+    (inline)
+    (define (marr m) (matn-storage m))
+    (inline)
+    (define (mref m row col) (matn-ref m row col))
+    (inline)
+    (define (mrows m) (matn-rows m))
+    (inline)
+    (define (mcols m) (matn-cols m)))
+
+  (define-instance (MatrixTranspose MatNI)
+    (inline)
+    (define (mtranspose m) (matn-transpose m)))
+)
