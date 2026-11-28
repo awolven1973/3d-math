@@ -21,7 +21,8 @@ dependencies in both directions.
 
 The default is unsealed. :seal t declares generated primary methods inlineable
 and seals each concrete domain on SBCL. Kind specializers expand to the
-Cartesian product of concrete classes. Ordinary CLOS specializers can be
+Cartesian product of concrete classes. For :seal t, the generic function must support fast-generic-functions sealing.
+Ordinary CLOS specializers can be
 mixed in. The body can use kind-specializer and kind-precision for literal
 expansion-time metadata.
 

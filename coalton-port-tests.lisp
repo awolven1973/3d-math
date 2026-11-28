@@ -109,7 +109,21 @@
     (assert (typep (3dm:coerce-to-single-float v) '3dm.f:vec3))
     (assert (typep (3dm.coalton::vec3-add-d v v) '3dm.d:vec3))))
 
+;; Inspect generated methods without sealing an unrelated standard generic function.
+(defun test-kind-macro-expansion ()
+  (let* ((unsealed (macroexpand-1
+                    '(3dm-def:defkindmethod kind-probe ((v :vec3)) v)))
+         (sealed (macroexpand-1
+                  '(3dm-def:defkindmethod kind-probe ((v :vec3))
+                     (:seal t) v))))
+    (assert (= 4 (count 'defmethod (rest unsealed) :key #'car)))
+    (assert (= 4 (count 'defmethod (rest sealed) :key #'car)))
+    #+sbcl
+    (assert (= 4 (count 'fast-generic-functions:seal-domain
+                        (rest sealed) :key #'car)))))
+
 (defun run-tests ()
+  (test-kind-macro-expansion)
   (test-concrete-kinds)
   (test-clampf)
   (test-vulkan-projections)

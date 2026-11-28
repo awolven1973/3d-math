@@ -2,7 +2,6 @@
 
 (in-package :3dm)
 
-
 (defun port-scalar-kind (x)
   (etypecase x (double-float :d) (single-float :f) (rational :r)))
 
@@ -366,37 +365,15 @@
   (:seal t)
   (3dm-def::kcall "VEC2-SQRLENGTH" (:numeric v) v))
 
-(3dm-def:defkindmethod vlength ((v 3dm.f:vec2))
+(3dm-def:defkindmethod vlength ((v :vec2))
   (:seal t)
-  (3dm-def::kcall "VEC2-LENGTH" :f v))
+  (3dm-def::kfloat-unary "VEC2-LENGTH" v
+    (sqrt (vsqrlength v))))
 
-(3dm-def:defkindmethod vunit ((v 3dm.f:vec2))
+(3dm-def:defkindmethod vunit ((v :vec2))
   (:seal t)
-  (3dm-def::kcall "VEC2-UNIT" :f v))
-
-(3dm-def:defkindmethod vlength ((v 3dm.d:vec2))
-  (:seal t)
-  (3dm-def::kcall "VEC2-LENGTH" :d v))
-
-(3dm-def:defkindmethod vunit ((v 3dm.d:vec2))
-  (:seal t)
-  (3dm-def::kcall "VEC2-UNIT" :d v))
-
-(3dm-def:defkindmethod vlength ((v 3dm.rat:vec2))
-  (:seal t)
-  (sqrt (vsqrlength v)))
-
-(3dm-def:defkindmethod vunit ((v 3dm.rat:vec2))
-  (:seal t)
-  (binary-v/ v (vlength v)))
-
-(3dm-def:defkindmethod vlength ((v 3dm.fix:vec2))
-  (:seal t)
-  (sqrt (vsqrlength v)))
-
-(3dm-def:defkindmethod vunit ((v 3dm.fix:vec2))
-  (:seal t)
-  (binary-v/ v (vlength v)))
+  (3dm-def::kfloat-unary "VEC2-UNIT" v
+    (binary-v/ v (vlength v))))
 
 (3dm-def:defkindmethod v2norm ((v :vec2))
   (:seal t)
@@ -612,37 +589,15 @@
   (:seal t)
   (3dm-def::kcall "VEC3-SQRLENGTH" (:numeric v) v))
 
-(3dm-def:defkindmethod vlength ((v 3dm.f:vec3))
+(3dm-def:defkindmethod vlength ((v :vec3))
   (:seal t)
-  (3dm-def::kcall "VEC3-LENGTH" :f v))
+  (3dm-def::kfloat-unary "VEC3-LENGTH" v
+    (sqrt (vsqrlength v))))
 
-(3dm-def:defkindmethod vunit ((v 3dm.f:vec3))
+(3dm-def:defkindmethod vunit ((v :vec3))
   (:seal t)
-  (3dm-def::kcall "VEC3-UNIT" :f v))
-
-(3dm-def:defkindmethod vlength ((v 3dm.d:vec3))
-  (:seal t)
-  (3dm-def::kcall "VEC3-LENGTH" :d v))
-
-(3dm-def:defkindmethod vunit ((v 3dm.d:vec3))
-  (:seal t)
-  (3dm-def::kcall "VEC3-UNIT" :d v))
-
-(3dm-def:defkindmethod vlength ((v 3dm.rat:vec3))
-  (:seal t)
-  (sqrt (vsqrlength v)))
-
-(3dm-def:defkindmethod vunit ((v 3dm.rat:vec3))
-  (:seal t)
-  (binary-v/ v (vlength v)))
-
-(3dm-def:defkindmethod vlength ((v 3dm.fix:vec3))
-  (:seal t)
-  (sqrt (vsqrlength v)))
-
-(3dm-def:defkindmethod vunit ((v 3dm.fix:vec3))
-  (:seal t)
-  (binary-v/ v (vlength v)))
+  (3dm-def::kfloat-unary "VEC3-UNIT" v
+    (binary-v/ v (vlength v))))
 
 (3dm-def:defkindmethod v2norm ((v :vec3))
   (:seal t)
@@ -862,37 +817,15 @@
   (:seal t)
   (3dm-def::kcall "VEC4-SQRLENGTH" (:numeric v) v))
 
-(3dm-def:defkindmethod vlength ((v 3dm.f:vec4))
+(3dm-def:defkindmethod vlength ((v :vec4))
   (:seal t)
-  (3dm-def::kcall "VEC4-LENGTH" :f v))
+  (3dm-def::kfloat-unary "VEC4-LENGTH" v
+    (sqrt (vsqrlength v))))
 
-(3dm-def:defkindmethod vunit ((v 3dm.f:vec4))
+(3dm-def:defkindmethod vunit ((v :vec4))
   (:seal t)
-  (3dm-def::kcall "VEC4-UNIT" :f v))
-
-(3dm-def:defkindmethod vlength ((v 3dm.d:vec4))
-  (:seal t)
-  (3dm-def::kcall "VEC4-LENGTH" :d v))
-
-(3dm-def:defkindmethod vunit ((v 3dm.d:vec4))
-  (:seal t)
-  (3dm-def::kcall "VEC4-UNIT" :d v))
-
-(3dm-def:defkindmethod vlength ((v 3dm.rat:vec4))
-  (:seal t)
-  (sqrt (vsqrlength v)))
-
-(3dm-def:defkindmethod vunit ((v 3dm.rat:vec4))
-  (:seal t)
-  (binary-v/ v (vlength v)))
-
-(3dm-def:defkindmethod vlength ((v 3dm.fix:vec4))
-  (:seal t)
-  (sqrt (vsqrlength v)))
-
-(3dm-def:defkindmethod vunit ((v 3dm.fix:vec4))
-  (:seal t)
-  (binary-v/ v (vlength v)))
+  (3dm-def::kfloat-unary "VEC4-UNIT" v
+    (binary-v/ v (vlength v))))
 
 (3dm-def:defkindmethod v2norm ((v :vec4))
   (:seal t)
@@ -1030,7 +963,7 @@
 
 (3dm-def:defkindmethod orthogonalize ((a :vec3) (b :vec3))
   (:seal t)
-  (vc (vc a b) a))
+  (3dm-def::korthogonalize a b))
 
 (3dm-def:defkindmethod coerce-to-double-float ((v :vec2))
   (:seal t)
@@ -1155,51 +1088,17 @@
   (:seal t)
   (3dm-def::kcall "LOOKAT" (:floating eye target up) eye target up))
 
-(3dm-def:defkindmethod nmtranslate ((m 3dm.f:mat4) (v :vec3))
+(3dm-def:defkindmethod nmtranslate ((m :mat4) (v :vec3))
   (:seal t)
-  (replace (3dm-def::kstorage m) (3dm.f::marr4 (3dm-def::kcall "MAT4-TRANSLATE" :f m v)))
-  m)
+  (3dm-def::kmutate-mat4 "MAT4-TRANSLATE" m v))
 
-(3dm-def:defkindmethod nmtranslate ((m 3dm.d:mat4) (v :vec3))
+(3dm-def:defkindmethod nmscale ((m :mat4) (v :vec3))
   (:seal t)
-  (replace (3dm-def::kstorage m) (3dm.d::marr4 (3dm-def::kcall "MAT4-TRANSLATE" :d m v)))
-  m)
-
-(3dm-def:defkindmethod nmtranslate ((m 3dm.rat:mat4) (v :vec3))
-  (:seal t)
-  (replace (3dm-def::kstorage m) (3dm.rat::marr4 (3dm-def::kcall "MAT4-TRANSLATE" :r m v)))
-  m)
-
-(3dm-def:defkindmethod nmtranslate ((m 3dm.fix:mat4) (v :vec3))
-  (:seal t)
-  (let ((result (3dm-def::kcall "MAT4-TRANSLATE" :r m v)))
-    (dotimes (i 16 m)
-      (setf (aref (3dm-def::kstorage m) i) (round (aref (3dm.rat::marr4 result) i))))))
-
-(3dm-def:defkindmethod nmscale ((m 3dm.f:mat4) (v :vec3))
-  (:seal t)
-  (replace (3dm-def::kstorage m) (3dm.f::marr4 (3dm-def::kcall "MAT4-SCALE" :f m v)))
-  m)
-
-(3dm-def:defkindmethod nmscale ((m 3dm.d:mat4) (v :vec3))
-  (:seal t)
-  (replace (3dm-def::kstorage m) (3dm.d::marr4 (3dm-def::kcall "MAT4-SCALE" :d m v)))
-  m)
-
-(3dm-def:defkindmethod nmscale ((m 3dm.rat:mat4) (v :vec3))
-  (:seal t)
-  (replace (3dm-def::kstorage m) (3dm.rat::marr4 (3dm-def::kcall "MAT4-SCALE" :r m v)))
-  m)
-
-(3dm-def:defkindmethod nmscale ((m 3dm.fix:mat4) (v :vec3))
-  (:seal t)
-  (let ((result (3dm-def::kcall "MAT4-SCALE" :r m v)))
-    (dotimes (i 16 m)
-      (setf (aref (3dm-def::kstorage m) i) (round (aref (3dm.rat::marr4 result) i))))))
+  (3dm-def::kmutate-mat4 "MAT4-SCALE" m v))
 
 (3dm-def:defkindmethod mrotate ((m :mat4) (v :vec3) (angle :real))
   (:seal t)
-  (binary-m* m (matrix-from-quaternion (3dm-def::kcall "QUAT-ROTATION" (:floating m) v angle))))
+  (3dm-def::kmrotate m v angle))
 
 (3dm-def:defkindmethod marr ((m :matn))
   (:seal t)
@@ -1376,3 +1275,23 @@
   (let ((aa (if (arrayp a) (mcopy-mat4-to-single-float a) a))
         (bb (if (arrayp b) (mcopy-mat4-to-single-float b) b)))
     (mcopy-mat4-to-single-float (binary-m* aa bb))))
+
+;; Native structures must remain usable as literal constants in compiled Lisp.
+(3dm-def:defkindmethod make-load-form ((v :vec2) &optional environment)
+  (make-load-form-saving-slots v :environment environment))
+(3dm-def:defkindmethod make-load-form ((v :vec3) &optional environment)
+  (make-load-form-saving-slots v :environment environment))
+(3dm-def:defkindmethod make-load-form ((v :vec4) &optional environment)
+  (make-load-form-saving-slots v :environment environment))
+(3dm-def:defkindmethod make-load-form ((v :mat2) &optional environment)
+  (make-load-form-saving-slots v :environment environment))
+(3dm-def:defkindmethod make-load-form ((v :mat3) &optional environment)
+  (make-load-form-saving-slots v :environment environment))
+(3dm-def:defkindmethod make-load-form ((v :mat4) &optional environment)
+  (make-load-form-saving-slots v :environment environment))
+(3dm-def:defkindmethod make-load-form ((v :matn) &optional environment)
+  (make-load-form-saving-slots v :environment environment))
+(3dm-def:defkindmethod make-load-form ((v :quat) &optional environment)
+  (make-load-form-saving-slots v :environment environment))
+(3dm-def:defkindmethod make-load-form ((v :dquat) &optional environment)
+  (make-load-form-saving-slots v :environment environment))

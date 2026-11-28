@@ -31,8 +31,6 @@
    (cl:coerce bottom 'cl:double-float) (cl:coerce top 'cl:double-float)
    (cl:coerce near 'cl:double-float) (cl:coerce far 'cl:double-float)))
 
-(cl:deftype dquat () '(cl:and %dquat (cl:satisfies dquat-p)))
-
 (cl:defmacro with-vec2 ((x y) value cl:&body body)
   (3dm-def::port-with-vec-expansion (cl:list x y) value body :d))
 
@@ -126,8 +124,6 @@
    (3dm-def::clampf bottom) (3dm-def::clampf top)
    (3dm-def::clampf near) (3dm-def::clampf far)))
 
-(cl:deftype dquat () '(cl:and %dquat (cl:satisfies dquat-p)))
-
 (cl:defmacro with-vec2 ((x y) value cl:&body body)
   (3dm-def::port-with-vec-expansion (cl:list x y) value body :f))
 
@@ -206,8 +202,6 @@
 
 (cl:in-package :3dm.rat)
 
-(cl:deftype dquat () '(cl:and %dquat (cl:satisfies dquat-p)))
-
 (cl:defmacro with-vec2 ((x y) value cl:&body body)
   (3dm-def::port-with-vec-expansion (cl:list x y) value body :r))
 
@@ -285,8 +279,6 @@
 (cl:defun m*-mat4-single-float-mat4 (a b) (3dm::binary-m*-mat4-mat4-to-single-float-mat4 a b))
 
 (cl:in-package :3dm.fix)
-
-(cl:deftype dquat () '(cl:and %dquat (cl:satisfies dquat-p)))
 
 (cl:defmacro with-vec2 ((x y) value cl:&body body)
   (3dm-def::port-with-vec-expansion (cl:list x y) value body :fix))
