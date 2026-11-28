@@ -352,7 +352,7 @@
 (coalton-toplevel
   (declare test-43-column-major-reference (Void -> Void))
   (define (test-43-column-major-reference)
-    (check (== (mat3-ref (make-mat3 1d0 2d0 3d0 4d0 5d0 6d0 7d0 8d0 9d0)
+    (check (== (mref (make-mat3 1d0 2d0 3d0 4d0 5d0 6d0 7d0 8d0 9d0)
                          1 2) 6d0)
            "Column-major reference")))
 
@@ -457,7 +457,7 @@
 (coalton-toplevel
   (declare test-56-fraction-exact-cancellation-beyond-floating-point-precision (Void -> Void))
   (define (test-56-fraction-exact-cancellation-beyond-floating-point-precision)
-    (check (== (matn-ref
+    (check (== (mref
                   (m* (make-matn 1 2 (Cons (coalton/math/fraction:mkFraction 1000000000000000000000000000001 3) (Cons (coalton/math/fraction:mkFraction -1000000000000000000000000000000 3) Nil)))
                       (make-matn 2 1 (Cons (coalton/math/fraction:mkFraction 1 7) (Cons (coalton/math/fraction:mkFraction 1 7) Nil))))
                   0 0)

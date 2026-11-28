@@ -19,8 +19,6 @@
            #:vec3-component-0 #:vec3-component-1 #:vec3-component-2
            #:vec4-component-0 #:vec4-component-1 #:vec4-component-2 #:vec4-component-3
            #:make-mat2 #:make-mat3 #:make-mat4 #:make-matn
-           #:mat2-ref #:mat3-ref #:mat4-ref #:matn-ref
-           #:matn-rows #:matn-cols
            #:ScalarProduct #:scalar-product
            #:Multipliable #:binary-m* #:m*
            #:MatrixAccess #:marr #:mref #:mrows #:mcols
@@ -341,7 +339,7 @@
 (coalton-toplevel
   (define-class (Mat2Rep :v :a (:v -> :a) (:a -> :v))
     (mat2-data ((arr:LispArray :a) -> :v))
-    (mat2-storage (:v -> (arr:LispArray :a)))))
+    (%mat2-storage (:v -> (arr:LispArray :a)))))
 
 (coalton-toplevel
   (repr :native 3dm.f:mat2)
@@ -352,7 +350,7 @@
     (define (mat2-data a)
       (lisp (-> Mat2F) (a) (3dm.f::%mat2-data a)))
     (inline)
-    (define (mat2-storage v)
+    (define (%mat2-storage v)
       (lisp (-> (arr:LispArray F32)) (v) (3dm.f::marr2 v))))
 
   (define-instance (Eq Mat2F)
@@ -369,7 +367,7 @@
     (define (mat2-data a)
       (lisp (-> Mat2D) (a) (3dm.d::%mat2-data a)))
     (inline)
-    (define (mat2-storage v)
+    (define (%mat2-storage v)
       (lisp (-> (arr:LispArray F64)) (v) (3dm.d::marr2 v))))
 
   (define-instance (Eq Mat2D)
@@ -386,7 +384,7 @@
     (define (mat2-data a)
       (lisp (-> Mat2R) (a) (3dm.rat::%mat2-data a)))
     (inline)
-    (define (mat2-storage v)
+    (define (%mat2-storage v)
       (lisp (-> (arr:LispArray Fraction)) (v) (3dm.rat::marr2 v))))
 
   (define-instance (Eq Mat2R)
@@ -403,7 +401,7 @@
     (define (mat2-data a)
       (lisp (-> Mat2I) (a) (3dm.fix::%mat2-data a)))
     (inline)
-    (define (mat2-storage v)
+    (define (%mat2-storage v)
       (lisp (-> (arr:LispArray IFix)) (v) (3dm.fix::marr2 v))))
 
   (define-instance (Eq Mat2I)
@@ -414,7 +412,7 @@
 (coalton-toplevel
   (define-class (Mat3Rep :v :a (:v -> :a) (:a -> :v))
     (mat3-data ((arr:LispArray :a) -> :v))
-    (mat3-storage (:v -> (arr:LispArray :a)))))
+    (%mat3-storage (:v -> (arr:LispArray :a)))))
 
 (coalton-toplevel
   (repr :native 3dm.f:mat3)
@@ -425,7 +423,7 @@
     (define (mat3-data a)
       (lisp (-> Mat3F) (a) (3dm.f::%mat3-data a)))
     (inline)
-    (define (mat3-storage v)
+    (define (%mat3-storage v)
       (lisp (-> (arr:LispArray F32)) (v) (3dm.f::marr3 v))))
 
   (define-instance (Eq Mat3F)
@@ -442,7 +440,7 @@
     (define (mat3-data a)
       (lisp (-> Mat3D) (a) (3dm.d::%mat3-data a)))
     (inline)
-    (define (mat3-storage v)
+    (define (%mat3-storage v)
       (lisp (-> (arr:LispArray F64)) (v) (3dm.d::marr3 v))))
 
   (define-instance (Eq Mat3D)
@@ -459,7 +457,7 @@
     (define (mat3-data a)
       (lisp (-> Mat3R) (a) (3dm.rat::%mat3-data a)))
     (inline)
-    (define (mat3-storage v)
+    (define (%mat3-storage v)
       (lisp (-> (arr:LispArray Fraction)) (v) (3dm.rat::marr3 v))))
 
   (define-instance (Eq Mat3R)
@@ -476,7 +474,7 @@
     (define (mat3-data a)
       (lisp (-> Mat3I) (a) (3dm.fix::%mat3-data a)))
     (inline)
-    (define (mat3-storage v)
+    (define (%mat3-storage v)
       (lisp (-> (arr:LispArray IFix)) (v) (3dm.fix::marr3 v))))
 
   (define-instance (Eq Mat3I)
@@ -487,7 +485,7 @@
 (coalton-toplevel
   (define-class (Mat4Rep :v :a (:v -> :a) (:a -> :v))
     (mat4-data ((arr:LispArray :a) -> :v))
-    (mat4-storage (:v -> (arr:LispArray :a)))))
+    (%mat4-storage (:v -> (arr:LispArray :a)))))
 
 (coalton-toplevel
   (repr :native 3dm.f:mat4)
@@ -498,7 +496,7 @@
     (define (mat4-data a)
       (lisp (-> Mat4F) (a) (3dm.f::%mat4-data a)))
     (inline)
-    (define (mat4-storage v)
+    (define (%mat4-storage v)
       (lisp (-> (arr:LispArray F32)) (v) (3dm.f::marr4 v))))
 
   (define-instance (Eq Mat4F)
@@ -515,7 +513,7 @@
     (define (mat4-data a)
       (lisp (-> Mat4D) (a) (3dm.d::%mat4-data a)))
     (inline)
-    (define (mat4-storage v)
+    (define (%mat4-storage v)
       (lisp (-> (arr:LispArray F64)) (v) (3dm.d::marr4 v))))
 
   (define-instance (Eq Mat4D)
@@ -532,7 +530,7 @@
     (define (mat4-data a)
       (lisp (-> Mat4R) (a) (3dm.rat::%mat4-data a)))
     (inline)
-    (define (mat4-storage v)
+    (define (%mat4-storage v)
       (lisp (-> (arr:LispArray Fraction)) (v) (3dm.rat::marr4 v))))
 
   (define-instance (Eq Mat4R)
@@ -549,7 +547,7 @@
     (define (mat4-data a)
       (lisp (-> Mat4I) (a) (3dm.fix::%mat4-data a)))
     (inline)
-    (define (mat4-storage v)
+    (define (%mat4-storage v)
       (lisp (-> (arr:LispArray IFix)) (v) (3dm.fix::marr4 v))))
 
   (define-instance (Eq Mat4I)
@@ -560,9 +558,9 @@
 (coalton-toplevel
   (define-class (MatNRep :v :a (:v -> :a) (:a -> :v))
     (matn-data (UFix * UFix * (arr:LispArray :a) -> :v))
-    (matn-rows (:v -> UFix))
-    (matn-cols (:v -> UFix))
-    (matn-storage (:v -> (arr:LispArray :a)))))
+    (%matn-rows (:v -> UFix))
+    (%matn-cols (:v -> UFix))
+    (%matn-storage (:v -> (arr:LispArray :a)))))
 
 (coalton-toplevel
   (repr :native 3dm.f:matn)
@@ -573,13 +571,13 @@
     (define (matn-data r c a)
       (lisp (-> MatNF) (r c a) (3dm.f::%matn r c a)))
     (inline)
-    (define (matn-rows v)
+    (define (%matn-rows v)
       (lisp (-> UFix) (v) (3dm.f::mrows v)))
     (inline)
-    (define (matn-cols v)
+    (define (%matn-cols v)
       (lisp (-> UFix) (v) (3dm.f::mcols v)))
     (inline)
-    (define (matn-storage v)
+    (define (%matn-storage v)
       (lisp (-> (arr:LispArray F32)) (v) (3dm.f::marrn v))))
 
   (define-instance (Eq MatNF)
@@ -596,13 +594,13 @@
     (define (matn-data r c a)
       (lisp (-> MatND) (r c a) (3dm.d::%matn r c a)))
     (inline)
-    (define (matn-rows v)
+    (define (%matn-rows v)
       (lisp (-> UFix) (v) (3dm.d::mrows v)))
     (inline)
-    (define (matn-cols v)
+    (define (%matn-cols v)
       (lisp (-> UFix) (v) (3dm.d::mcols v)))
     (inline)
-    (define (matn-storage v)
+    (define (%matn-storage v)
       (lisp (-> (arr:LispArray F64)) (v) (3dm.d::marrn v))))
 
   (define-instance (Eq MatND)
@@ -619,13 +617,13 @@
     (define (matn-data r c a)
       (lisp (-> MatNR) (r c a) (3dm.rat::%matn r c a)))
     (inline)
-    (define (matn-rows v)
+    (define (%matn-rows v)
       (lisp (-> UFix) (v) (3dm.rat::mrows v)))
     (inline)
-    (define (matn-cols v)
+    (define (%matn-cols v)
       (lisp (-> UFix) (v) (3dm.rat::mcols v)))
     (inline)
-    (define (matn-storage v)
+    (define (%matn-storage v)
       (lisp (-> (arr:LispArray Fraction)) (v) (3dm.rat::marrn v))))
 
   (define-instance (Eq MatNR)
@@ -642,13 +640,13 @@
     (define (matn-data r c a)
       (lisp (-> MatNI) (r c a) (3dm.fix::%matn r c a)))
     (inline)
-    (define (matn-rows v)
+    (define (%matn-rows v)
       (lisp (-> UFix) (v) (3dm.fix::mrows v)))
     (inline)
-    (define (matn-cols v)
+    (define (%matn-cols v)
       (lisp (-> UFix) (v) (3dm.fix::mcols v)))
     (inline)
-    (define (matn-storage v)
+    (define (%matn-storage v)
       (lisp (-> (arr:LispArray IFix)) (v) (3dm.fix::marrn v))))
 
   (define-instance (Eq MatNI)
