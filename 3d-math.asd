@@ -33,7 +33,8 @@
   :depends-on ("coalton")
   :serial t
   :components ((:file "coalton-multiplication")
-               (:file "coalton-numerics"))
+               (:file "coalton-numerics")
+               (:file "numerics-cl-interface"))
   :in-order-to ((asdf:test-op (asdf:test-op "3d-math/coalton/tests"))))
 
 (asdf:defsystem "3d-math/coalton/tests"
