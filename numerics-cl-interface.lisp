@@ -1293,3 +1293,65 @@
     (+ acc (scalar-product a b)))
 
 )
+
+;;;; Mixed float multiplication without converted operands.
+(coalton-toplevel
+  (inline)
+  (monomorphize)
+  (declare mat2-mm-fd (Mat2F * Mat2D -> Mat2D))
+  (define (mat2-mm-fd a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat2-mv-fd (Mat2F * Vec2D -> Vec2D))
+  (define (mat2-mv-fd a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat3-mm-fd (Mat3F * Mat3D -> Mat3D))
+  (define (mat3-mm-fd a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat3-mv-fd (Mat3F * Vec3D -> Vec3D))
+  (define (mat3-mv-fd a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat4-mm-fd (Mat4F * Mat4D -> Mat4D))
+  (define (mat4-mm-fd a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat4-mv-fd (Mat4F * Vec4D -> Vec4D))
+  (define (mat4-mv-fd a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat2-mm-df (Mat2D * Mat2F -> Mat2D))
+  (define (mat2-mm-df a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat2-mv-df (Mat2D * Vec2F -> Vec2D))
+  (define (mat2-mv-df a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat3-mm-df (Mat3D * Mat3F -> Mat3D))
+  (define (mat3-mm-df a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat3-mv-df (Mat3D * Vec3F -> Vec3D))
+  (define (mat3-mv-df a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat4-mm-df (Mat4D * Mat4F -> Mat4D))
+  (define (mat4-mm-df a b) (m* a b))
+
+  (inline)
+  (monomorphize)
+  (declare mat4-mv-df (Mat4D * Vec4F -> Vec4D))
+  (define (mat4-mv-df a b) (m* a b)))

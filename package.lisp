@@ -84,6 +84,7 @@
   (:use :cl)
   (:export #:define-vecx-accessor
 	   #:defsealed
+           #:defkindmethod #:kind-precision #:kind-specializer
 	   #:define-vec2-type
 	   #:define-vec3-type
 	   #:define-vec4-type

@@ -7,6 +7,7 @@
   :components
   ((:file "generic")
    (:file "coalton-method-kernels")
+   (:file "kind-methods")
    (:file "coalton-compatibility")
    (:file "coalton-constructors")))
 
