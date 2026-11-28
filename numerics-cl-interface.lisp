@@ -1131,13 +1131,23 @@
 
   (inline)
   (monomorphize)
-  (declare lookat-f (Vec3F * Vec3F * Vec3F -> Mat4F))
-  (define (lookat-f p0 p1 p2) (mlookat p0 p1 p2))
+  (declare lookat-rh-f (Vec3F * Vec3F * Vec3F -> Mat4F))
+  (define (lookat-rh-f p0 p1 p2) (lookat-rh p0 p1 p2))
 
   (inline)
   (monomorphize)
-  (declare lookat-d (Vec3D * Vec3D * Vec3D -> Mat4D))
-  (define (lookat-d p0 p1 p2) (mlookat p0 p1 p2))
+  (declare lookat-lh-f (Vec3F * Vec3F * Vec3F -> Mat4F))
+  (define (lookat-lh-f p0 p1 p2) (lookat-lh p0 p1 p2))
+
+  (inline)
+  (monomorphize)
+  (declare lookat-rh-d (Vec3D * Vec3D * Vec3D -> Mat4D))
+  (define (lookat-rh-d p0 p1 p2) (lookat-rh p0 p1 p2))
+
+  (inline)
+  (monomorphize)
+  (declare lookat-lh-d (Vec3D * Vec3D * Vec3D -> Mat4D))
+  (define (lookat-lh-d p0 p1 p2) (lookat-lh p0 p1 p2))
 )
 
 (coalton-toplevel

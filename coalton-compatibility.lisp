@@ -1092,7 +1092,7 @@
 
 (3dm-def:defkindmethod mlookat ((eye :vec3) (target :vec3) (up :vec3))
   (:seal t)
-  (3dm-def::kcall "LOOKAT" (:floating eye target up) eye target up))
+  (3dm-def::kcall "LOOKAT-RH" (:floating eye target up) eye target up))
 
 (3dm-def:defkindmethod nmtranslate ((m :mat4) (v :vec3))
   (:seal t)

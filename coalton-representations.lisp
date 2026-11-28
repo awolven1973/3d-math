@@ -26,7 +26,7 @@
            #:MatrixDeterminant #:mdet
            #:MatrixInverse #:minv
            #:MatrixTransform #:mtranslate #:mscale
-           #:MatrixLookat #:mlookat
+           #:MatrixLookat #:lookat-rh #:lookat-lh
            #:VectorArithmetic #:VectorDivision #:VectorEquality #:VectorComparison
            #:VectorMetric #:VectorNorm #:VectorCross
            #:binary-v+ #:binary-v- #:binary-v* #:binary-v/

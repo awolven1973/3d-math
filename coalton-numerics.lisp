@@ -1486,32 +1486,30 @@
 	       (* (%mat4-ref m 3 2) z)
 	       (%mat4-ref m 3 3))))
 
+  ;; Ported from KRMA utilities.lisp, LOOKAT-RH and LOOKAT-LH.
+  ;; The last column is the expanded orientation * translation product.
+  ;; Eye must differ from target, and up must not be parallel to the view axis.
   (inline)
-  (declare %lookat ((VectorArithmetic :v3) (VectorEquality :v3) (VectorMetric :v3 :a) (VectorNorm :v3 :a) (VectorCross :v3) (Vec3Rep :v3 :a) (Mat4Rep :m4 :a) (coalton/math/elementary:Radical :a) (Reciprocable :a) (Ord :a) (coalton/math/elementary:Trigonometric :a) (types:RuntimeRepr :a) => :v3 * :v3 * :v3 -> :m4))
-  (define (%lookat eye target up)
-    (let ((z (vunit (v- eye target))))
-      (let ((u (vunit up)))
-	(let ((adjusted (if (or (v= z u) (v= z (v- (Vec3 0 0 0) u)))
-			    (v+ up (Vec3 0 (/ 1 100) 0))
-			    up)))
-	  (let ((x (vunit (vc adjusted z))))
-	    (let ((y (vc z x)))
-	      (make-mat4 (vec3-component-0 x)
-			 (vec3-component-1 x)
-			 (vec3-component-2 x)
-			 (negate (v. x eye))
-			 
-			 (vec3-component-0 y)
-			 (vec3-component-1 y)
-			 (vec3-component-2 y)
-			 (negate (v. y eye))
-			 
-			 (vec3-component-0 z)
-			 (vec3-component-1 z)
-			 (vec3-component-2 z)
-			 (negate (v. z eye))
-			 
-			 0 0 0 1)))))))
+  (declare %lookat-from-direction ((VectorNorm :v3 :a) (VectorCross :v3) (VectorMetric :v3 :a) (Vec3Rep :v3 :a) (Mat4Rep :m4 :a) (Num :a) (types:RuntimeRepr :a) => :v3 * :v3 * :v3 -> :m4))
+  (define (%lookat-from-direction eye direction up)
+    (let ((zaxis (vunit direction)))
+      (let ((xaxis (vunit (vc up zaxis))))
+        (let ((yaxis (vc zaxis xaxis)))
+          (make-mat4
+            (vec3-component-0 xaxis) (vec3-component-1 xaxis) (vec3-component-2 xaxis) (negate (v. xaxis eye))
+            (vec3-component-0 yaxis) (vec3-component-1 yaxis) (vec3-component-2 yaxis) (negate (v. yaxis eye))
+            (vec3-component-0 zaxis) (vec3-component-1 zaxis) (vec3-component-2 zaxis) (negate (v. zaxis eye))
+            0 0 0 1)))))
+
+  (inline)
+  (declare %lookat-rh ((VectorArithmetic :v3) (VectorNorm :v3 :a) (VectorCross :v3) (VectorMetric :v3 :a) (Vec3Rep :v3 :a) (Mat4Rep :m4 :a) (Num :a) (types:RuntimeRepr :a) => :v3 * :v3 * :v3 -> :m4))
+  (define (%lookat-rh eye target up)
+    (%lookat-from-direction eye (v- eye target) up))
+
+  (inline)
+  (declare %lookat-lh ((VectorArithmetic :v3) (VectorNorm :v3 :a) (VectorCross :v3) (VectorMetric :v3 :a) (Vec3Rep :v3 :a) (Mat4Rep :m4 :a) (Num :a) (types:RuntimeRepr :a) => :v3 * :v3 * :v3 -> :m4))
+  (define (%lookat-lh eye target up)
+    (%lookat-from-direction eye (v- target eye) up))
   )
 
 ;;;; Vulkan projection matrices, ported from KRMA utilities.lisp.
@@ -1590,7 +1588,8 @@
 
 (coalton-toplevel
   (define-class (MatrixLookat :v :m (:v -> :m))
-    (mlookat (:v * :v * :v -> :m))))
+    (lookat-rh (:v * :v * :v -> :m))
+    (lookat-lh (:v * :v * :v -> :m))))
 
 (coalton-toplevel
   ;; Transpose a rectangular matrix directly into column-major storage.
@@ -1812,7 +1811,9 @@
 
   (define-instance (MatrixLookat Vec3F Mat4F)
     (inline)
-    (define (mlookat eye target up) (%lookat eye target up)))
+    (define (lookat-rh eye target up) (%lookat-rh eye target up))
+    (inline)
+    (define (lookat-lh eye target up) (%lookat-lh eye target up)))
 
   (define-instance (MatrixAccess Mat4D F64)
     (inline)
@@ -1844,7 +1845,9 @@
 
   (define-instance (MatrixLookat Vec3D Mat4D)
     (inline)
-    (define (mlookat eye target up) (%lookat eye target up)))
+    (define (lookat-rh eye target up) (%lookat-rh eye target up))
+    (inline)
+    (define (lookat-lh eye target up) (%lookat-lh eye target up)))
 
   (define-instance (MatrixAccess Mat4R Fraction)
     (inline)
