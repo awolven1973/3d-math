@@ -128,30 +128,3 @@
   :extra-exports (#:mperspective-vulkan #:mortho-vulkan))
 (def-3d-math-package :3dm.fix :nicknames (:3d-math-fixnum))
 (def-3d-math-package :3dm.rat :nicknames (:3d-math-rational))
-(def-3d-math-package :3dm.fc :nicknames (:3d-math-single-float-complex))
-(def-3d-math-package :3dm.dc :nicknames (:3d-math-double-float-complex))
-
-(def-3d-math-package :3dm.d&f)
-(def-3d-math-package :3dm.d&fix)
-(def-3d-math-package :3dm.d&rat)
-(def-3d-math-package :3dm.d&dc)
-(def-3d-math-package :3dm.d&fc)
-
-(def-3d-math-package :3dm.f&d)
-(def-3d-math-package :3dm.f&fix)
-(def-3d-math-package :3dm.f&rat)
-(def-3d-math-package :3dm.f&dc)
-(def-3d-math-package :3dm.f&fc)
-
-(def-3d-math-package :3dm.rat&d)
-(def-3d-math-package :3dm.rat&f)
-(def-3d-math-package :3dm.rat&fix)
-(def-3d-math-package :3dm.rat&dc)
-(def-3d-math-package :3dm.rat&fc)
-
-(def-3d-math-package :3dm.fix&d)
-(def-3d-math-package :3dm.fix&f)
-(def-3d-math-package :3dm.fix&rat)
-(def-3d-math-package :3dm.fix&dc)
-(def-3d-math-package :3dm.fix&fc)
-
