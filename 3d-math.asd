@@ -39,6 +39,7 @@
   :depends-on ("coalton" "3d-math/types")
   :serial t
   :components ((:file "coalton-representations")
+               (:file "coalton-macros")
                (:file "coalton-multiplication")
                (:file "coalton-numerics")
                (:file "numerics-cl-interface"))

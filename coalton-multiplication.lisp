@@ -558,8 +558,3 @@
   (define-instance (Multipliable MatNI MatNI MatNI)
     (inline)
     (define (binary-m* a b) (%matn*matn a b))))
-
-;;;; Variadic source-level multiplication; the binary method is first-class.
-(cl:defmacro m* (a b cl:&rest more)
-  (cl:reduce (cl:lambda (left right) (cl:list 'binary-m* left right))
-             more :initial-value (cl:list 'binary-m* a b)))
