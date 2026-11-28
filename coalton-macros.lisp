@@ -30,13 +30,13 @@
                                     (cl:declare (cl:ignore operand))
                                     (cl:gensym "VECTOR-"))
                                   operands))
-                  (checks (cl:loop for tail on vars
-                                   while (cl:cdr tail)
+                  (checks (cl:loop for %remaining-operands on vars
+                                   while (cl:cdr %remaining-operands)
                                    append (cl:if all-pairs
-                                              (cl:loop for right in (cl:cdr tail)
-                                                       collect (cl:list operator (cl:car tail) right))
-                                              (cl:list (cl:list operator (cl:car tail)
-                                                                (cl:cadr tail))))))
+                                              (cl:loop for right in (cl:cdr %remaining-operands)
+                                                       collect (cl:list operator (cl:car %remaining-operands) right))
+                                              (cl:list (cl:list operator (cl:car %remaining-operands)
+                                                                (cl:cadr %remaining-operands))))))
                   (body (cl:reduce (cl:lambda (left right)
                                      (cl:list 'and left right))
                                    checks :from-end cl:t)))
