@@ -141,6 +141,7 @@
               (arr:aref b 0) (arr:aref b 1))
         (dot2 (arr:aref a 0) (arr:aref a 2)
               (arr:aref b 2) (arr:aref b 3))
+	
         (dot2 (arr:aref a 1) (arr:aref a 3)
               (arr:aref b 0) (arr:aref b 1))
         (dot2 (arr:aref a 1) (arr:aref a 3)
@@ -284,6 +285,7 @@
               (arr:aref b 8) (arr:aref b 9) (arr:aref b 10) (arr:aref b 11))
         (dot4 (arr:aref a 0) (arr:aref a 4) (arr:aref a 8) (arr:aref a 12)
               (arr:aref b 12) (arr:aref b 13) (arr:aref b 14) (arr:aref b 15))
+	
         (dot4 (arr:aref a 1) (arr:aref a 5) (arr:aref a 9) (arr:aref a 13)
               (arr:aref b 0) (arr:aref b 1) (arr:aref b 2) (arr:aref b 3))
         (dot4 (arr:aref a 1) (arr:aref a 5) (arr:aref a 9) (arr:aref a 13)
@@ -292,6 +294,7 @@
               (arr:aref b 8) (arr:aref b 9) (arr:aref b 10) (arr:aref b 11))
         (dot4 (arr:aref a 1) (arr:aref a 5) (arr:aref a 9) (arr:aref a 13)
               (arr:aref b 12) (arr:aref b 13) (arr:aref b 14) (arr:aref b 15))
+	
         (dot4 (arr:aref a 2) (arr:aref a 6) (arr:aref a 10) (arr:aref a 14)
               (arr:aref b 0) (arr:aref b 1) (arr:aref b 2) (arr:aref b 3))
         (dot4 (arr:aref a 2) (arr:aref a 6) (arr:aref a 10) (arr:aref a 14)
@@ -300,6 +303,7 @@
               (arr:aref b 8) (arr:aref b 9) (arr:aref b 10) (arr:aref b 11))
         (dot4 (arr:aref a 2) (arr:aref a 6) (arr:aref a 10) (arr:aref a 14)
               (arr:aref b 12) (arr:aref b 13) (arr:aref b 14) (arr:aref b 15))
+	
         (dot4 (arr:aref a 3) (arr:aref a 7) (arr:aref a 11) (arr:aref a 15)
               (arr:aref b 0) (arr:aref b 1) (arr:aref b 2) (arr:aref b 3))
         (dot4 (arr:aref a 3) (arr:aref a 7) (arr:aref a 11) (arr:aref a 15)
