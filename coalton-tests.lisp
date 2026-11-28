@@ -1091,6 +1091,37 @@
           (values))))))
 
 (coalton-toplevel
+  (declare test-quaternion-public-operators (Void -> Void))
+  (define (test-quaternion-public-operators)
+    (let ((id (the QuatD (Quat 0.0d0 0.0d0 0.0d0 1.0d0)))
+          (q (the QuatD (Quat 1.0d0 2.0d0 3.0d0 4.0d0)))
+          (x (the Vec3D (Vec3 1.0d0 0.0d0 0.0d0)))
+          (y (the Vec3D (Vec3 0.0d0 1.0d0 0.0d0)))
+          (z (the Vec3D (Vec3 0.0d0 0.0d0 1.0d0))))
+      (progn
+        (check (== (qx q) 1.0d0) "quaternion x")
+        (check (== (qy q) 2.0d0) "quaternion y")
+        (check (== (qz q) 3.0d0) "quaternion z")
+        (check (== (qw q) 4.0d0) "quaternion w")
+        (check (== (qconjugate (qconjugate q)) q) "double conjugate")
+        (check (== (q* q) q) "unary quaternion multiplication")
+        (check (== (q* id q id) q) "variadic quaternion multiplication")
+        (check (== (lerp q id 0.0d0) q) "quaternion lerp")
+        (check (v= (rotate-vector x id) x) "quaternion vector rotation")
+        (check (== (qrotation z 0.0d0) id) "quaternion rotation")
+        (check (== (quaternion-from-to x x) id) "quaternion from-to")
+        (check (v= (quaternion-x-axis id) x) "quaternion x axis")
+        (check (v= (quaternion-y-axis id) y) "quaternion y axis")
+        (check (v= (quaternion-z-axis id) z) "quaternion z axis")
+        (check (== (matrix-from-quaternion id)
+                   (the Mat4D (make-mat4 1.0d0 0.0d0 0.0d0 0.0d0
+                                        0.0d0 1.0d0 0.0d0 0.0d0
+                                        0.0d0 0.0d0 1.0d0 0.0d0
+                                        0.0d0 0.0d0 0.0d0 1.0d0)))
+               "matrix from quaternion")
+        (values)))))
+
+(coalton-toplevel
   (declare run-tests (Void -> Void))
   (define (run-tests)
     (progn
@@ -1182,4 +1213,5 @@
       (test-matrix-transform-operators)
       (test-lookat-handedness-f)
       (test-lookat-handedness-d)
+      (test-quaternion-public-operators)
       (values))))

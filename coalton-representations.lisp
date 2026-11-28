@@ -5,6 +5,10 @@
                     (#:types #:coalton/types))
   (:export #:Vec2 #:Vec3 #:Vec4
            #:Quat #:DQuat
+           #:qx #:qy #:qz #:qw
+           #:qconjugate #:binary-q* #:q* #:lerp #:rotate-vector #:qrotation
+           #:quaternion-from-to #:quaternion-x-axis #:quaternion-y-axis #:quaternion-z-axis
+           #:matrix-from-quaternion
            #:Vec2Rep #:Vec3Rep #:Vec4Rep #:Mat2Rep #:Mat3Rep #:Mat4Rep #:MatNRep #:QuatRep #:DQuatRep
            #:Vec2F #:Vec2D #:Vec2R #:Vec2I
            #:Vec3F #:Vec3D #:Vec3R #:Vec3I
@@ -657,10 +661,10 @@
 (coalton-toplevel
   (define-class (QuatRep :v :a (:v -> :a) (:a -> :v))
     (Quat (:a * :a * :a * :a -> :v))
-    (quat-component-0 (:v -> :a))
-    (quat-component-1 (:v -> :a))
-    (quat-component-2 (:v -> :a))
-    (quat-component-3 (:v -> :a))))
+    (qx (:v -> :a))
+    (qy (:v -> :a))
+    (qz (:v -> :a))
+    (qw (:v -> :a))))
 
 (coalton-toplevel
   (repr :native 3dm.f:quat)
@@ -671,16 +675,16 @@
     (define (Quat x y z w)
       (lisp (-> QuatF) (x y z w) (3dm.f::%quat x y z w)))
     (inline)
-    (define (quat-component-0 v)
+    (define (qx v)
       (lisp (-> F32) (v) (3dm.f::qx v)))
     (inline)
-    (define (quat-component-1 v)
+    (define (qy v)
       (lisp (-> F32) (v) (3dm.f::qy v)))
     (inline)
-    (define (quat-component-2 v)
+    (define (qz v)
       (lisp (-> F32) (v) (3dm.f::qz v)))
     (inline)
-    (define (quat-component-3 v)
+    (define (qw v)
       (lisp (-> F32) (v) (3dm.f::qw v))))
 
   (define-instance (Eq QuatF)
@@ -697,16 +701,16 @@
     (define (Quat x y z w)
       (lisp (-> QuatD) (x y z w) (3dm.d::%quat x y z w)))
     (inline)
-    (define (quat-component-0 v)
+    (define (qx v)
       (lisp (-> F64) (v) (3dm.d::qx v)))
     (inline)
-    (define (quat-component-1 v)
+    (define (qy v)
       (lisp (-> F64) (v) (3dm.d::qy v)))
     (inline)
-    (define (quat-component-2 v)
+    (define (qz v)
       (lisp (-> F64) (v) (3dm.d::qz v)))
     (inline)
-    (define (quat-component-3 v)
+    (define (qw v)
       (lisp (-> F64) (v) (3dm.d::qw v))))
 
   (define-instance (Eq QuatD)
@@ -723,16 +727,16 @@
     (define (Quat x y z w)
       (lisp (-> QuatR) (x y z w) (3dm.rat::%quat x y z w)))
     (inline)
-    (define (quat-component-0 v)
+    (define (qx v)
       (lisp (-> Fraction) (v) (3dm.rat::qx v)))
     (inline)
-    (define (quat-component-1 v)
+    (define (qy v)
       (lisp (-> Fraction) (v) (3dm.rat::qy v)))
     (inline)
-    (define (quat-component-2 v)
+    (define (qz v)
       (lisp (-> Fraction) (v) (3dm.rat::qz v)))
     (inline)
-    (define (quat-component-3 v)
+    (define (qw v)
       (lisp (-> Fraction) (v) (3dm.rat::qw v))))
 
   (define-instance (Eq QuatR)
@@ -749,16 +753,16 @@
     (define (Quat x y z w)
       (lisp (-> QuatI) (x y z w) (3dm.fix::%quat x y z w)))
     (inline)
-    (define (quat-component-0 v)
+    (define (qx v)
       (lisp (-> IFix) (v) (3dm.fix::qx v)))
     (inline)
-    (define (quat-component-1 v)
+    (define (qy v)
       (lisp (-> IFix) (v) (3dm.fix::qy v)))
     (inline)
-    (define (quat-component-2 v)
+    (define (qz v)
       (lisp (-> IFix) (v) (3dm.fix::qz v)))
     (inline)
-    (define (quat-component-3 v)
+    (define (qw v)
       (lisp (-> IFix) (v) (3dm.fix::qw v))))
 
   (define-instance (Eq QuatI)

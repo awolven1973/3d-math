@@ -67,3 +67,8 @@
 (cl:defmacro m* (a b cl:&rest more)
   (cl:reduce (cl:lambda (left right) (cl:list 'binary-m* left right))
              more :initial-value (cl:list 'binary-m* a b)))
+
+;;;; Quaternion multiplication follows the Common Lisp Q* arity convention.
+(cl:defmacro q* (first cl:&rest more)
+  (cl:reduce (cl:lambda (left right) (cl:list 'binary-q* left right))
+             more :initial-value first))
