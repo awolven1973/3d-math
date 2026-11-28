@@ -41,7 +41,7 @@
     (define (scalar-product a b) (* a (into b))))
 
   (define-class (Multipliable :a :b :c (:a :b -> :c))
-    (m* (:a * :b -> :c)))
+    (binary-m* (:a * :b -> :c)))
 
   (inline)
   (declare dot2 (ScalarProduct :a :b :c =>
@@ -316,245 +316,250 @@
 (coalton-toplevel
   (define-instance (Multipliable Mat2F Mat2F Mat2F)
     (inline)
-    (define (m* a b) (mat2-mm-impl a b)))
+    (define (binary-m* a b) (mat2-mm-impl a b)))
 
   (define-instance (Multipliable Mat2F Vec2F Vec2F)
     (inline)
-    (define (m* m v) (mat2-mv-impl m v)))
+    (define (binary-m* m v) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Vec2F Mat2F Vec2F)
     (inline)
-    (define (m* v m) (mat2-mv-impl m v)))
+    (define (binary-m* v m) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Mat3F Mat3F Mat3F)
     (inline)
-    (define (m* a b) (mat3-mm-impl a b)))
+    (define (binary-m* a b) (mat3-mm-impl a b)))
 
   (define-instance (Multipliable Mat3F Vec3F Vec3F)
     (inline)
-    (define (m* m v) (mat3-mv-impl m v)))
+    (define (binary-m* m v) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Vec3F Mat3F Vec3F)
     (inline)
-    (define (m* v m) (mat3-mv-impl m v)))
+    (define (binary-m* v m) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Mat4F Mat4F Mat4F)
     (inline)
-    (define (m* a b) (mat4-mm-impl a b)))
+    (define (binary-m* a b) (mat4-mm-impl a b)))
 
   (define-instance (Multipliable Mat4F Vec4F Vec4F)
     (inline)
-    (define (m* m v) (mat4-mv-impl m v)))
+    (define (binary-m* m v) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable Vec4F Mat4F Vec4F)
     (inline)
-    (define (m* v m) (mat4-mv-impl m v)))
+    (define (binary-m* v m) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable MatNF MatNF MatNF)
     (inline)
-    (define (m* a b) (matn-mm-impl a b))))
+    (define (binary-m* a b) (matn-mm-impl a b))))
 
 (coalton-toplevel
   (define-instance (Multipliable Mat2F Mat2D Mat2D)
     (inline)
-    (define (m* a b) (mat2-mm-impl a b)))
+    (define (binary-m* a b) (mat2-mm-impl a b)))
 
   (define-instance (Multipliable Mat2F Vec2D Vec2D)
     (inline)
-    (define (m* m v) (mat2-mv-impl m v)))
+    (define (binary-m* m v) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Vec2F Mat2D Vec2D)
     (inline)
-    (define (m* v m) (mat2-mv-impl m v)))
+    (define (binary-m* v m) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Mat3F Mat3D Mat3D)
     (inline)
-    (define (m* a b) (mat3-mm-impl a b)))
+    (define (binary-m* a b) (mat3-mm-impl a b)))
 
   (define-instance (Multipliable Mat3F Vec3D Vec3D)
     (inline)
-    (define (m* m v) (mat3-mv-impl m v)))
+    (define (binary-m* m v) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Vec3F Mat3D Vec3D)
     (inline)
-    (define (m* v m) (mat3-mv-impl m v)))
+    (define (binary-m* v m) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Mat4F Mat4D Mat4D)
     (inline)
-    (define (m* a b) (mat4-mm-impl a b)))
+    (define (binary-m* a b) (mat4-mm-impl a b)))
 
   (define-instance (Multipliable Mat4F Vec4D Vec4D)
     (inline)
-    (define (m* m v) (mat4-mv-impl m v)))
+    (define (binary-m* m v) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable Vec4F Mat4D Vec4D)
     (inline)
-    (define (m* v m) (mat4-mv-impl m v)))
+    (define (binary-m* v m) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable MatNF MatND MatND)
     (inline)
-    (define (m* a b) (matn-mm-impl a b))))
+    (define (binary-m* a b) (matn-mm-impl a b))))
 
 (coalton-toplevel
   (define-instance (Multipliable Mat2D Mat2F Mat2D)
     (inline)
-    (define (m* a b) (mat2-mm-impl a b)))
+    (define (binary-m* a b) (mat2-mm-impl a b)))
 
   (define-instance (Multipliable Mat2D Vec2F Vec2D)
     (inline)
-    (define (m* m v) (mat2-mv-impl m v)))
+    (define (binary-m* m v) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Vec2D Mat2F Vec2D)
     (inline)
-    (define (m* v m) (mat2-mv-impl m v)))
+    (define (binary-m* v m) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Mat3D Mat3F Mat3D)
     (inline)
-    (define (m* a b) (mat3-mm-impl a b)))
+    (define (binary-m* a b) (mat3-mm-impl a b)))
 
   (define-instance (Multipliable Mat3D Vec3F Vec3D)
     (inline)
-    (define (m* m v) (mat3-mv-impl m v)))
+    (define (binary-m* m v) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Vec3D Mat3F Vec3D)
     (inline)
-    (define (m* v m) (mat3-mv-impl m v)))
+    (define (binary-m* v m) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Mat4D Mat4F Mat4D)
     (inline)
-    (define (m* a b) (mat4-mm-impl a b)))
+    (define (binary-m* a b) (mat4-mm-impl a b)))
 
   (define-instance (Multipliable Mat4D Vec4F Vec4D)
     (inline)
-    (define (m* m v) (mat4-mv-impl m v)))
+    (define (binary-m* m v) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable Vec4D Mat4F Vec4D)
     (inline)
-    (define (m* v m) (mat4-mv-impl m v)))
+    (define (binary-m* v m) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable MatND MatNF MatND)
     (inline)
-    (define (m* a b) (matn-mm-impl a b))))
+    (define (binary-m* a b) (matn-mm-impl a b))))
 
 (coalton-toplevel
   (define-instance (Multipliable Mat2D Mat2D Mat2D)
     (inline)
-    (define (m* a b) (mat2-mm-impl a b)))
+    (define (binary-m* a b) (mat2-mm-impl a b)))
 
   (define-instance (Multipliable Mat2D Vec2D Vec2D)
     (inline)
-    (define (m* m v) (mat2-mv-impl m v)))
+    (define (binary-m* m v) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Vec2D Mat2D Vec2D)
     (inline)
-    (define (m* v m) (mat2-mv-impl m v)))
+    (define (binary-m* v m) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Mat3D Mat3D Mat3D)
     (inline)
-    (define (m* a b) (mat3-mm-impl a b)))
+    (define (binary-m* a b) (mat3-mm-impl a b)))
 
   (define-instance (Multipliable Mat3D Vec3D Vec3D)
     (inline)
-    (define (m* m v) (mat3-mv-impl m v)))
+    (define (binary-m* m v) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Vec3D Mat3D Vec3D)
     (inline)
-    (define (m* v m) (mat3-mv-impl m v)))
+    (define (binary-m* v m) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Mat4D Mat4D Mat4D)
     (inline)
-    (define (m* a b) (mat4-mm-impl a b)))
+    (define (binary-m* a b) (mat4-mm-impl a b)))
 
   (define-instance (Multipliable Mat4D Vec4D Vec4D)
     (inline)
-    (define (m* m v) (mat4-mv-impl m v)))
+    (define (binary-m* m v) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable Vec4D Mat4D Vec4D)
     (inline)
-    (define (m* v m) (mat4-mv-impl m v)))
+    (define (binary-m* v m) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable MatND MatND MatND)
     (inline)
-    (define (m* a b) (matn-mm-impl a b))))
+    (define (binary-m* a b) (matn-mm-impl a b))))
 
 (coalton-toplevel
   (define-instance (Multipliable Mat2R Mat2R Mat2R)
     (inline)
-    (define (m* a b) (mat2-mm-impl a b)))
+    (define (binary-m* a b) (mat2-mm-impl a b)))
 
   (define-instance (Multipliable Mat2R Vec2R Vec2R)
     (inline)
-    (define (m* m v) (mat2-mv-impl m v)))
+    (define (binary-m* m v) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Vec2R Mat2R Vec2R)
     (inline)
-    (define (m* v m) (mat2-mv-impl m v)))
+    (define (binary-m* v m) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Mat3R Mat3R Mat3R)
     (inline)
-    (define (m* a b) (mat3-mm-impl a b)))
+    (define (binary-m* a b) (mat3-mm-impl a b)))
 
   (define-instance (Multipliable Mat3R Vec3R Vec3R)
     (inline)
-    (define (m* m v) (mat3-mv-impl m v)))
+    (define (binary-m* m v) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Vec3R Mat3R Vec3R)
     (inline)
-    (define (m* v m) (mat3-mv-impl m v)))
+    (define (binary-m* v m) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Mat4R Mat4R Mat4R)
     (inline)
-    (define (m* a b) (mat4-mm-impl a b)))
+    (define (binary-m* a b) (mat4-mm-impl a b)))
 
   (define-instance (Multipliable Mat4R Vec4R Vec4R)
     (inline)
-    (define (m* m v) (mat4-mv-impl m v)))
+    (define (binary-m* m v) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable Vec4R Mat4R Vec4R)
     (inline)
-    (define (m* v m) (mat4-mv-impl m v)))
+    (define (binary-m* v m) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable MatNR MatNR MatNR)
     (inline)
-    (define (m* a b) (matn-mm-impl a b))))
+    (define (binary-m* a b) (matn-mm-impl a b))))
 
 (coalton-toplevel
   (define-instance (Multipliable Mat2I Mat2I Mat2I)
     (inline)
-    (define (m* a b) (mat2-mm-impl a b)))
+    (define (binary-m* a b) (mat2-mm-impl a b)))
 
   (define-instance (Multipliable Mat2I Vec2I Vec2I)
     (inline)
-    (define (m* m v) (mat2-mv-impl m v)))
+    (define (binary-m* m v) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Vec2I Mat2I Vec2I)
     (inline)
-    (define (m* v m) (mat2-mv-impl m v)))
+    (define (binary-m* v m) (mat2-mv-impl m v)))
 
   (define-instance (Multipliable Mat3I Mat3I Mat3I)
     (inline)
-    (define (m* a b) (mat3-mm-impl a b)))
+    (define (binary-m* a b) (mat3-mm-impl a b)))
 
   (define-instance (Multipliable Mat3I Vec3I Vec3I)
     (inline)
-    (define (m* m v) (mat3-mv-impl m v)))
+    (define (binary-m* m v) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Vec3I Mat3I Vec3I)
     (inline)
-    (define (m* v m) (mat3-mv-impl m v)))
+    (define (binary-m* v m) (mat3-mv-impl m v)))
 
   (define-instance (Multipliable Mat4I Mat4I Mat4I)
     (inline)
-    (define (m* a b) (mat4-mm-impl a b)))
+    (define (binary-m* a b) (mat4-mm-impl a b)))
 
   (define-instance (Multipliable Mat4I Vec4I Vec4I)
     (inline)
-    (define (m* m v) (mat4-mv-impl m v)))
+    (define (binary-m* m v) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable Vec4I Mat4I Vec4I)
     (inline)
-    (define (m* v m) (mat4-mv-impl m v)))
+    (define (binary-m* v m) (mat4-mv-impl m v)))
 
   (define-instance (Multipliable MatNI MatNI MatNI)
     (inline)
-    (define (m* a b) (matn-mm-impl a b))))
+    (define (binary-m* a b) (matn-mm-impl a b))))
+
+;;;; Variadic source-level multiplication; the binary method is first-class.
+(cl:defmacro m* (a b cl:&rest more)
+  (cl:reduce (cl:lambda (left right) (cl:list 'binary-m* left right))
+             more :initial-value (cl:list 'binary-m* a b)))
