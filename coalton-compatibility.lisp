@@ -1,32 +1,32 @@
 ;;;; Common Lisp interface: precision is selected by concrete CLOS specializers.
 
-(in-package :3dm)
+(in-package :3dm-def)
 
-(defun port-scalar-kind (x)
+(defun %scalar-kind (x)
   (etypecase x (double-float :d) (single-float :f) (rational :r)))
 
-(defun port-coerce (x kind)
+(defun %coerce (x kind)
   (ecase kind
     (:d (coerce x 'double-float))
     (:f (3dm-def::clampf x))
     (:r (rationalize x))
     (:fix (the fixnum (round x)))))
 
-(defun port-element-type (kind)
+(defun %element-type (kind)
   (ecase kind (:d 'double-float) (:f 'single-float) (:r 'rational) (:fix 'fixnum)))
 
-(defun port-storage-kind (a)
+(defun %storage-kind (a)
   (case (array-element-type a)
     (double-float :d)
     (single-float :f)
     (otherwise
      (loop with kind = :r for i below (array-total-size a)
            for x = (row-major-aref a i)
-           do (setf kind (case (port-scalar-kind x)
+           do (setf kind (case (%scalar-kind x)
                            (:d :d) (:f (if (eq kind :d) :d :f)) (:r kind)))
            finally (return kind)))))
 
-(defun port-geometry-name (v)
+(defun %geometry-name (v)
   (etypecase v
     (3dm.f:vec2 :vec2)
     (3dm.d:vec2 :vec2)
@@ -65,7 +65,7 @@
     (3dm.rat:dquat :dquat)
     (3dm.fix:dquat :dquat)))
 
-(defun port-components (v)
+(defun %components (v)
   (etypecase v
     (3dm.f:vec2 (list (3dm.f::vx2 v) (3dm.f::vy2 v)))
     (3dm.d:vec2 (list (3dm.d::vx2 v) (3dm.d::vy2 v)))
@@ -84,7 +84,7 @@
     (3dm.rat:quat (list (3dm.rat::qx v) (3dm.rat::qy v) (3dm.rat::qz v) (3dm.rat::qw v)))
     (3dm.fix:quat (list (3dm.fix::qx v) (3dm.fix::qy v) (3dm.fix::qz v) (3dm.fix::qw v)))))
 
-(defun port-storage (m)
+(defun %storage (m)
   (etypecase m
     (3dm.f:mat2 (3dm.f::marr2 m))
     (3dm.d:mat2 (3dm.d::marr2 m))
@@ -103,7 +103,7 @@
     (3dm.rat:matn (3dm.rat::marrn m))
     (3dm.fix:matn (3dm.fix::marrn m))))
 
-(defun port-dimensions (m)
+(defun %dimensions (m)
   (etypecase m
     (3dm.f:mat2 (values 2 2))
     (3dm.d:mat2 (values 2 2))
@@ -122,108 +122,114 @@
     (3dm.rat:matn (values (3dm.rat::mrows m) (3dm.rat::mcols m)))
     (3dm.fix:matn (values (3dm.fix::mrows m) (3dm.fix::mcols m)))))
 
-(defun port-matrix-ref (m i j)
-  (multiple-value-bind (rows cols) (port-dimensions m)
+(defun %matrix-ref (m i j)
+  (multiple-value-bind (rows cols) (%dimensions m)
     (assert (and (<= 0 i) (< i rows) (<= 0 j) (< j cols)))
-    (aref (port-storage m) (+ i (* j rows)))))
+    (aref (%storage m) (+ i (* j rows)))))
 
-(defun (setf port-matrix-ref) (value m i j)
-  (multiple-value-bind (rows cols) (port-dimensions m)
+(defun (setf %matrix-ref) (value m i j)
+  (multiple-value-bind (rows cols) (%dimensions m)
     (assert (and (<= 0 i) (< i rows) (<= 0 j) (< j cols)))
-    (setf (aref (port-storage m) (+ i (* j rows)))
-          (port-coerce value (port-kind m)))))
+    (setf (aref (%storage m) (+ i (* j rows)))
+          (%coerce value (%kind m)))))
 
-(defun port-kind (v)
+(defun %kind (v)
   (etypecase v
-    (real (port-scalar-kind v))
-    (array (port-storage-kind v))
+    (real (%scalar-kind v))
+    (array (%storage-kind v))
     ((or 3dm.f:vec2 3dm.f:vec3 3dm.f:vec4 3dm.f:mat2 3dm.f:mat3 3dm.f:mat4 3dm.f:matn 3dm.f:quat 3dm.f:dquat) :f)
     ((or 3dm.d:vec2 3dm.d:vec3 3dm.d:vec4 3dm.d:mat2 3dm.d:mat3 3dm.d:mat4 3dm.d:matn 3dm.d:quat 3dm.d:dquat) :d)
     ((or 3dm.rat:vec2 3dm.rat:vec3 3dm.rat:vec4 3dm.rat:mat2 3dm.rat:mat3 3dm.rat:mat4 3dm.rat:matn 3dm.rat:quat 3dm.rat:dquat) :r)
     ((or 3dm.fix:vec2 3dm.fix:vec3 3dm.fix:vec4 3dm.fix:mat2 3dm.fix:mat3 3dm.fix:mat4 3dm.fix:matn 3dm.fix:quat 3dm.fix:dquat) :fix)))
 
-(defun port-common-kind (&rest operands)
-  (apply #'3dm-def::kind-promote (mapcar #'port-kind operands)))
+(defun %common-kind (&rest operands)
+  (apply #'3dm-def::kind-promote (mapcar #'%kind operands)))
 
-(defun port-construct (name kind components)
+(defun %construct (name kind components)
   (apply (symbol-function (3dm-def::kind-class name kind)) components))
 
-(defun port-fixed-matrix (n kind elements)
-  (port-construct (intern (format nil "MAT~D" n) :keyword) kind elements))
+(defun %fixed-matrix (n kind elements)
+  (%construct (intern (format nil "MAT~D" n) :keyword) kind elements))
 
-(defun port-matn (rows cols kind elements &key column-major (fixed t))
+(defun %matn (rows cols kind elements &key column-major (fixed t))
   (check-type rows 3dm-def::mat-dim)
   (check-type cols 3dm-def::mat-dim)
   (when (and fixed (= rows cols) (member rows '(2 3 4)))
-    (return-from port-matn
-      (port-fixed-matrix rows kind (typecase elements (null nil)
+    (return-from %matn
+      (%fixed-matrix rows kind (typecase elements (null nil)
                                     (real (make-list (* rows cols) :initial-element elements))
                                     (sequence (coerce elements 'list))))))
-  (let ((data (make-array (* rows cols) :element-type (port-element-type kind)
-                          :initial-element (port-coerce 0 kind))))
+  (let ((data (make-array (* rows cols) :element-type (%element-type kind)
+                          :initial-element (%coerce 0 kind))))
     (typecase elements
       (null)
-      (real (fill data (port-coerce elements kind)))
+      (real (fill data (%coerce elements kind)))
       (sequence
        (loop for x across (coerce elements 'vector)
              for k below (length data)
              do (setf (aref data (if column-major k
                                     (+ (floor k cols) (* (mod k cols) rows))))
-                      (port-coerce x kind)))))
+                      (%coerce x kind)))))
     (funcall (symbol-function (intern "%MATN"
                              (symbol-package (3dm-def::kind-class :matn kind))))
              rows cols data)))
 
-(defun port-matrix-elements (m)
-  (multiple-value-bind (rows cols) (port-dimensions m)
+(defun %matrix-elements (m)
+  (multiple-value-bind (rows cols) (%dimensions m)
     (loop for i below rows append
-          (loop for j below cols collect (port-matrix-ref m i j)))))
+          (loop for j below cols collect (%matrix-ref m i j)))))
 
-(defun port-convert (v kind &optional copy)
+(defun %convert (v kind &optional copy)
   ;; Explicit conversions for dynamically typed inputs. Geometric operators
   ;; call the statically selected conversion or numerical kernel instead.
-  (when (and (not copy) (eq (port-kind v) kind)) (return-from port-convert v))
+  (when (and (not copy) (eq (%kind v) kind)) (return-from %convert v))
   (if (realp v)
-      (port-coerce v kind)
-      (case (port-geometry-name v)
+      (%coerce v kind)
+      (case (%geometry-name v)
         ((:vec2 :vec3 :vec4 :quat)
-         (port-construct (port-geometry-name v) kind (port-components v)))
+         (%construct (%geometry-name v) kind (%components v)))
         (:dquat
          (let* ((pkg (symbol-package (class-name (class-of v))))
                 (r (funcall (symbol-function (intern "QREAL" pkg)) v))
                 (d (funcall (symbol-function (intern "QDUAL" pkg)) v)))
-           (port-construct :dquat kind
-                           (list (port-convert r kind copy) (port-convert d kind copy)))))
+           (%construct :dquat kind
+                           (list (%convert r kind copy) (%convert d kind copy)))))
         (otherwise
-         (multiple-value-bind (rows cols) (port-dimensions v)
-           (port-matn rows cols kind (port-matrix-elements v)
-                      :fixed (not (eq (port-geometry-name v) :matn))))))))
+         (multiple-value-bind (rows cols) (%dimensions v)
+           (%matn rows cols kind (%matrix-elements v)
+                      :fixed (not (eq (%geometry-name v) :matn))))))))
 
-(defun port-array-matrix (a kind)
+(defun %array-matrix (a kind)
   (check-type a (array * (* *)))
-  (port-matn (array-dimension a 0) (array-dimension a 1) kind
+  (%matn (array-dimension a 0) (array-dimension a 1) kind
              (loop for i below (array-total-size a) collect (row-major-aref a i)) :fixed nil))
 
-(defun port-dynamic-matrix (m kind)
-  (if (arrayp m) (port-array-matrix m kind)
-      (multiple-value-bind (rows cols) (port-dimensions m)
-        (port-matn rows cols kind (port-matrix-elements m) :fixed nil))))
+(defun %dynamic-matrix (m kind)
+  (if (arrayp m) (%array-matrix m kind)
+      (multiple-value-bind (rows cols) (%dimensions m)
+        (%matn rows cols kind (%matrix-elements m) :fixed nil))))
 
-(defun port-rank2-array (m kind)
-  (multiple-value-bind (rows cols) (port-dimensions m)
-    (make-array (list rows cols) :element-type (port-element-type kind)
+(defun %rank2-array (m kind)
+  (multiple-value-bind (rows cols) (%dimensions m)
+    (make-array (list rows cols) :element-type (%element-type kind)
                 :initial-contents (loop for i below rows collect
-                                       (loop for j below cols collect (port-matrix-ref m i j))))))
+                                       (loop for j below cols collect (%matrix-ref m i j))))))
 
-(defun port-eye (n kind)
-  (port-matn n n kind (loop for i below n append
+(defun %eye (n kind)
+  (%matn n n kind (loop for i below n append
                            (loop for j below n collect (if (= i j) 1 0)))))
 
 ;; Only the ordinary array bridge selects a kernel based on runtime precision.
-(defmacro port-kernel (name kind &rest args)
+(defmacro %kernel (name kind &rest args)
   `(ecase ,kind
      ,@(loop for k in '(:d :f :r)
              collect `(,k (,(3dm-def::kind-kernel-symbol name k) ,@args)))))
+
+(defun %real-array-p (a)
+  (or (member (array-element-type a) '(single-float double-float))
+      (loop for i below (array-total-size a) always (realp (row-major-aref a i)))))
+
+(in-package :3dm)
 
 (3dm-def:defkindmethod vx ((v :vec2))
   (:seal t)
@@ -1110,8 +1116,8 @@
 
 (3dm-def:defkindmethod mtranspose ((m :matn))
   (:seal t)
-  (multiple-value-bind (rows cols) (port-dimensions m)
-    (port-matn cols rows (3dm-def::kind-precision m)
+  (multiple-value-bind (rows cols) (3dm-def::%dimensions m)
+    (3dm-def::%matn cols rows (3dm-def::kind-precision m)
                (loop for j below cols append (loop for i below rows collect (3dm-def::kref m i j)))
                :fixed nil)))
 
@@ -1143,10 +1149,6 @@
   (:seal t)
   (3dm-def::kmatnmultiply a b))
 
-(defun port-real-array-p (a)
-  (or (member (array-element-type a) '(single-float double-float))
-      (loop for i below (array-total-size a) always (realp (row-major-aref a i)))))
-
 (defmethod binary-m* ((a array) (b array))
   (check-type a (array * (* *)))
   (check-type b (array * (* *)))
@@ -1163,45 +1165,45 @@
     ((and (typep a '(simple-array double-float (* *)))
           (typep b '(simple-array single-float (* *))))
      (3dm-def::coalton-simple-array-multiply a b double-float single-float double-float))
-    ((and (port-real-array-p a) (port-real-array-p b))
-     (let ((kind (port-common-kind a b)))
-       (port-rank2-array (port-kernel "MATN-MM" kind
-                                     (port-array-matrix a kind)
-                                     (port-array-matrix b kind)) kind)))
+    ((and (3dm-def::%real-array-p a) (3dm-def::%real-array-p b))
+     (let ((kind (3dm-def::%common-kind a b)))
+       (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind
+                                     (3dm-def::%array-matrix a kind)
+                                     (3dm-def::%array-matrix b kind)) kind)))
     ;; Keep the original general numeric array path for non-real elements.
     (t (3dm-def::binary-m*-simple-array a b number number t))))
 
 (3dm-def:defkindmethod binary-m* ((a :mat2) (b array))
-  (let ((kind (port-common-kind a b)))
-    (port-rank2-array (port-kernel "MATN-MM" kind (port-dynamic-matrix a kind) (port-dynamic-matrix b kind)) kind)))
+  (let ((kind (3dm-def::%common-kind a b)))
+    (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind (3dm-def::%dynamic-matrix a kind) (3dm-def::%dynamic-matrix b kind)) kind)))
 
 (3dm-def:defkindmethod binary-m* ((a array) (b :mat2))
-  (let ((kind (port-common-kind a b)))
-    (port-rank2-array (port-kernel "MATN-MM" kind (port-dynamic-matrix a kind) (port-dynamic-matrix b kind)) kind)))
+  (let ((kind (3dm-def::%common-kind a b)))
+    (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind (3dm-def::%dynamic-matrix a kind) (3dm-def::%dynamic-matrix b kind)) kind)))
 
 (3dm-def:defkindmethod binary-m* ((a :mat3) (b array))
-  (let ((kind (port-common-kind a b)))
-    (port-rank2-array (port-kernel "MATN-MM" kind (port-dynamic-matrix a kind) (port-dynamic-matrix b kind)) kind)))
+  (let ((kind (3dm-def::%common-kind a b)))
+    (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind (3dm-def::%dynamic-matrix a kind) (3dm-def::%dynamic-matrix b kind)) kind)))
 
 (3dm-def:defkindmethod binary-m* ((a array) (b :mat3))
-  (let ((kind (port-common-kind a b)))
-    (port-rank2-array (port-kernel "MATN-MM" kind (port-dynamic-matrix a kind) (port-dynamic-matrix b kind)) kind)))
+  (let ((kind (3dm-def::%common-kind a b)))
+    (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind (3dm-def::%dynamic-matrix a kind) (3dm-def::%dynamic-matrix b kind)) kind)))
 
 (3dm-def:defkindmethod binary-m* ((a :mat4) (b array))
-  (let ((kind (port-common-kind a b)))
-    (port-rank2-array (port-kernel "MATN-MM" kind (port-dynamic-matrix a kind) (port-dynamic-matrix b kind)) kind)))
+  (let ((kind (3dm-def::%common-kind a b)))
+    (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind (3dm-def::%dynamic-matrix a kind) (3dm-def::%dynamic-matrix b kind)) kind)))
 
 (3dm-def:defkindmethod binary-m* ((a array) (b :mat4))
-  (let ((kind (port-common-kind a b)))
-    (port-rank2-array (port-kernel "MATN-MM" kind (port-dynamic-matrix a kind) (port-dynamic-matrix b kind)) kind)))
+  (let ((kind (3dm-def::%common-kind a b)))
+    (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind (3dm-def::%dynamic-matrix a kind) (3dm-def::%dynamic-matrix b kind)) kind)))
 
 (3dm-def:defkindmethod binary-m* ((a :matn) (b array))
-  (let ((kind (port-common-kind a b)))
-    (port-rank2-array (port-kernel "MATN-MM" kind (port-dynamic-matrix a kind) (port-dynamic-matrix b kind)) kind)))
+  (let ((kind (3dm-def::%common-kind a b)))
+    (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind (3dm-def::%dynamic-matrix a kind) (3dm-def::%dynamic-matrix b kind)) kind)))
 
 (3dm-def:defkindmethod binary-m* ((a array) (b :matn))
-  (let ((kind (port-common-kind a b)))
-    (port-rank2-array (port-kernel "MATN-MM" kind (port-dynamic-matrix a kind) (port-dynamic-matrix b kind)) kind)))
+  (let ((kind (3dm-def::%common-kind a b)))
+    (3dm-def::%rank2-array (3dm-def::%kernel "MATN-MM" kind (3dm-def::%dynamic-matrix a kind) (3dm-def::%dynamic-matrix b kind)) kind)))
 
 (defun v+ (val &rest vals)
   (if vals (reduce #'binary-v+ vals :initial-value val) val))
@@ -1265,11 +1267,11 @@
 
 (defun mcopy-mat4-to-single-float (m)
   (etypecase m
-    (null (port-eye 4 :f))
+    (null (3dm-def::%eye 4 :f))
     ((or 3dm.f:mat4 3dm.d:mat4 3dm.rat:mat4 3dm.fix:mat4)
-     (port-convert m :f t))
+     (3dm-def::%convert m :f t))
     (array (assert (equal (array-dimensions m) '(4 4)))
-           (port-fixed-matrix 4 :f (loop for i below 16 collect (row-major-aref m i))))))
+           (3dm-def::%fixed-matrix 4 :f (loop for i below 16 collect (row-major-aref m i))))))
 
 (defun binary-m*-mat4-mat4-to-single-float-mat4 (a b)
   (let ((aa (if (arrayp a) (mcopy-mat4-to-single-float a) a))

@@ -81,7 +81,7 @@
      ,@stuff))
 
 (defpackage 3dm-def
-  (:nicknames :3d-math-definitions)
+  (:nicknames :3dm.def :3d-math-definitions)
   (:use :cl)
   (:export #:define-vecx-accessor
 	   #:defsealed

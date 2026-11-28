@@ -1,17 +1,17 @@
 ;;;; Vector binding macros, projection constructors and required constructors.
 (cl:in-package :3dm-def)
 
-(defun port-with-vec-expansion (vars value body kind &optional any-dimension)
+(defun %with-vec-expansion (vars value body kind &optional any-dimension)
   (let ((obj (gensym "VEC")) (components (gensym "COMPONENTS")))
     `(let* ((,obj ,value)
             (,components (if (realp ,obj)
                              (make-list ,(length vars) :initial-element ,obj)
-                             (3dm::port-components ,obj))))
+                             (%components ,obj))))
        ,@(unless any-dimension
            `((unless (= (length ,components) ,(length vars))
                (error "Expected ~D vector components" ,(length vars)))))
        (let ,(loop for var in vars for i from 0
-                   collect `(,var (3dm::port-coerce (or (nth ,i ,components) 0) ,kind)))
+                   collect `(,var (%coerce (or (nth ,i ,components) 0) ,kind)))
          ,@body))))
 
 (cl:in-package :3dm.d)
@@ -32,21 +32,21 @@
    (cl:coerce near 'cl:double-float) (cl:coerce far 'cl:double-float)))
 
 (cl:defmacro with-vec2 ((x y) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y) value body :d))
+  (3dm-def::%with-vec-expansion (cl:list x y) value body :d))
 
 (cl:defmacro with-vec3 ((x y z) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z) value body :d))
+  (3dm-def::%with-vec-expansion (cl:list x y z) value body :d))
 
 (cl:defmacro with-vec4 ((x y z w) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z w) value body :d))
+  (3dm-def::%with-vec-expansion (cl:list x y z w) value body :d))
 
 (cl:defmacro with-vec ((x y cl:&optional (z (cl:gensym "Z")) (w (cl:gensym "W"))) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z w) value body :d cl:t))
+  (3dm-def::%with-vec-expansion (cl:list x y z w) value body :d cl:t))
 
-(cl:defun meye (n) (3dm::port-eye n :d))
+(cl:defun meye (n) (3dm-def::%eye n :d))
 
 (cl:defun dquat (r d)
-  (%dquat (3dm::port-convert r :d) (3dm::port-convert d :d)))
+  (%dquat (3dm-def::%convert r :d) (3dm-def::%convert d :d)))
 
 (3dm-def::define-with-fast-matref cl:double-float)
 
@@ -74,19 +74,19 @@
    (3dm-def::clampf near) (3dm-def::clampf far)))
 
 (cl:defmacro with-vec2 ((x y) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y) value body :f))
+  (3dm-def::%with-vec-expansion (cl:list x y) value body :f))
 
 (cl:defmacro with-vec3 ((x y z) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z) value body :f))
+  (3dm-def::%with-vec-expansion (cl:list x y z) value body :f))
 
 (cl:defmacro with-vec4 ((x y z w) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z w) value body :f))
+  (3dm-def::%with-vec-expansion (cl:list x y z w) value body :f))
 
 (cl:defmacro with-vec ((x y cl:&optional (z (cl:gensym "Z")) (w (cl:gensym "W"))) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z w) value body :f cl:t))
+  (3dm-def::%with-vec-expansion (cl:list x y z w) value body :f cl:t))
 
 (cl:defun dquat (r d)
-  (%dquat (3dm::port-convert r :f) (3dm::port-convert d :f)))
+  (%dquat (3dm-def::%convert r :f) (3dm-def::%convert d :f)))
 
 (3dm-def::define-with-fast-matref cl:single-float)
 
@@ -99,19 +99,19 @@
 (cl:in-package :3dm.rat)
 
 (cl:defmacro with-vec2 ((x y) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y) value body :r))
+  (3dm-def::%with-vec-expansion (cl:list x y) value body :r))
 
 (cl:defmacro with-vec3 ((x y z) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z) value body :r))
+  (3dm-def::%with-vec-expansion (cl:list x y z) value body :r))
 
 (cl:defmacro with-vec4 ((x y z w) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z w) value body :r))
+  (3dm-def::%with-vec-expansion (cl:list x y z w) value body :r))
 
 (cl:defmacro with-vec ((x y cl:&optional (z (cl:gensym "Z")) (w (cl:gensym "W"))) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z w) value body :r cl:t))
+  (3dm-def::%with-vec-expansion (cl:list x y z w) value body :r cl:t))
 
 (cl:defun dquat (r d)
-  (%dquat (3dm::port-convert r :r) (3dm::port-convert d :r)))
+  (%dquat (3dm-def::%convert r :r) (3dm-def::%convert d :r)))
 
 (3dm-def::define-with-fast-matref cl:rational)
 
@@ -124,19 +124,19 @@
 (cl:in-package :3dm.fix)
 
 (cl:defmacro with-vec2 ((x y) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y) value body :fix))
+  (3dm-def::%with-vec-expansion (cl:list x y) value body :fix))
 
 (cl:defmacro with-vec3 ((x y z) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z) value body :fix))
+  (3dm-def::%with-vec-expansion (cl:list x y z) value body :fix))
 
 (cl:defmacro with-vec4 ((x y z w) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z w) value body :fix))
+  (3dm-def::%with-vec-expansion (cl:list x y z w) value body :fix))
 
 (cl:defmacro with-vec ((x y cl:&optional (z (cl:gensym "Z")) (w (cl:gensym "W"))) value cl:&body body)
-  (3dm-def::port-with-vec-expansion (cl:list x y z w) value body :fix cl:t))
+  (3dm-def::%with-vec-expansion (cl:list x y z w) value body :fix cl:t))
 
 (cl:defun dquat (r d)
-  (%dquat (3dm::port-convert r :fix) (3dm::port-convert d :fix)))
+  (%dquat (3dm-def::%convert r :fix) (3dm-def::%convert d :fix)))
 
 (3dm-def::define-with-fast-matref cl:fixnum)
 
