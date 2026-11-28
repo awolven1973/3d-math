@@ -85,6 +85,8 @@
 (cl:defmacro with-vec ((x y cl:&optional (z (cl:gensym "Z")) (w (cl:gensym "W"))) value cl:&body body)
   (3dm-def::%with-vec-expansion (cl:list x y z w) value body :f cl:t))
 
+(cl:defun meye (n) (3dm-def::%eye n :f))
+
 (cl:defun dquat (r d)
   (%dquat (3dm-def::%convert r :f) (3dm-def::%convert d :f)))
 
@@ -110,6 +112,8 @@
 (cl:defmacro with-vec ((x y cl:&optional (z (cl:gensym "Z")) (w (cl:gensym "W"))) value cl:&body body)
   (3dm-def::%with-vec-expansion (cl:list x y z w) value body :r cl:t))
 
+(cl:defun meye (n) (3dm-def::%eye n :r))
+
 (cl:defun dquat (r d)
   (%dquat (3dm-def::%convert r :r) (3dm-def::%convert d :r)))
 
@@ -134,6 +138,8 @@
 
 (cl:defmacro with-vec ((x y cl:&optional (z (cl:gensym "Z")) (w (cl:gensym "W"))) value cl:&body body)
   (3dm-def::%with-vec-expansion (cl:list x y z w) value body :fix cl:t))
+
+(cl:defun meye (n) (3dm-def::%eye n :fix))
 
 (cl:defun dquat (r d)
   (%dquat (3dm-def::%convert r :fix) (3dm-def::%convert d :fix)))
