@@ -23,6 +23,12 @@
            #:matn-rows #:matn-cols
            #:ScalarProduct #:scalar-product
            #:Multipliable #:m*
+           #:VectorArithmetic #:VectorDivision #:VectorEquality #:VectorComparison
+           #:VectorMetric #:VectorNorm #:VectorCross
+           #:binary-v+ #:binary-v- #:binary-v* #:binary-v/
+           #:binary-v= #:binary-v/= #:binary-v< #:binary-v<= #:binary-v> #:binary-v>=
+           #:v+ #:v- #:v* #:v/ #:v= #:v/= #:v< #:v<= #:v> #:v>=
+           #:v. #:vc #:vsqrlength #:vsqrdistance #:vlength #:vunit #:vangle
            #:mperspective-vulkan #:mortho-vulkan
            #:mperspective-vulkan-f #:mperspective-vulkan-d
            #:mortho-vulkan-f #:mortho-vulkan-d))
