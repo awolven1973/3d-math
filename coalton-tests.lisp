@@ -1,6 +1,3 @@
-(cl:defpackage #:3dm.coalton.tests
-  (:use #:coalton #:coalton-prelude #:3dm.coalton)
-  (:export #:run-tests))
 (cl:in-package #:3dm.coalton.tests)
 
 (coalton-toplevel

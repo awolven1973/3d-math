@@ -38,7 +38,8 @@
   :description "Pure Coalton matrix and vector multiplication."
   :depends-on ("coalton" "3d-math/types")
   :serial t
-  :components ((:file "coalton-representations")
+  :components ((:file "coalton-package")
+               (:file "coalton-representations")
                (:file "coalton-macros")
                (:file "coalton-multiplication")
                (:file "coalton-numerics")
@@ -47,7 +48,9 @@
 
 (asdf:defsystem "3d-math/coalton/tests"
   :depends-on ("3d-math/coalton")
-  :components ((:file "coalton-tests"))
+  :serial t
+  :components ((:file "coalton-tests-package")
+               (:file "coalton-tests"))
   :perform (asdf:test-op (op system)
              (declare (ignore op system))
              (uiop:symbol-call :3dm.coalton.tests :run-tests)))
