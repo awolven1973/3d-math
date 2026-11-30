@@ -35,22 +35,24 @@
                (:file "concrete-types")))
 
 (asdf:defsystem "3d-math/coalton"
+  :defsystem-depends-on ("coalton-asdf")
   :description "Pure Coalton matrix and vector multiplication."
   :depends-on ("coalton" "3d-math/types")
   :serial t
   :components ((:file "coalton-package")
-               (:file "coalton-representations")
+               (:ct-file "representations")
                (:file "coalton-macros")
-               (:file "coalton-multiplication")
-               (:file "coalton-numerics")
-               (:file "numerics-cl-interface"))
+               (:ct-file "multiplication")
+               (:ct-file "numerics")
+               (:ct-file "numerics-cl-interface"))
   :in-order-to ((asdf:test-op (asdf:test-op "3d-math/coalton/tests"))))
 
 (asdf:defsystem "3d-math/coalton/tests"
+  :defsystem-depends-on ("coalton-asdf")
   :depends-on ("3d-math/coalton")
   :serial t
   :components ((:file "coalton-tests-package")
-               (:file "coalton-tests"))
+               (:ct-file "tests"))
   :perform (asdf:test-op (op system)
              (declare (ignore op system))
              (uiop:symbol-call :3dm.coalton.tests :run-tests)))
